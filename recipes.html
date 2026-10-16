@@ -1,0 +1,134 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Explore Recipes | Global Cuisine</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="dist/main.js"></script>
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header>
+      <div class="container header">
+
+        <a class="brand" href="index.html">
+          Global Cuisine
+        </a>
+
+        <nav aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="recipes.html">Explore Recipes</a>
+          <a href="categories.html">Categories</a>
+        </nav>
+
+        <div class="account">
+          <a
+            class="icon"
+            href="recipes.html"
+            aria-label="Search recipes"
+          >
+            ⌕
+          </a>
+
+          <a
+            class="icon"
+            href="http://localhost:3000/settings"
+            aria-label="Settings"
+          >
+            ⚙
+          </a>
+
+          <a
+            class="button secondary"
+            href="http://localhost:3000/login"
+          >
+            Sign In
+          </a>
+
+          <a
+            class="button"
+            href="http://localhost:3000/register"
+          >
+            Join Free
+          </a>
+        </div>
+
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="container section explore">
+
+        <h1>
+          Discover Recipes From Around The World
+        </h1>
+
+        <p>
+          Find recipes, discover cuisines from our community and share yours.
+        </p>
+
+        <form id="search" role="search">
+          <button class="button" type="submit">
+            Explore recipes
+          </button>
+
+          <label class="search">
+            <span>⌕</span>
+
+            <input
+              name="query"
+              type="search"
+              aria-label="Search recipes or cuisines"
+              placeholder="Search recipes or cuisines…"
+            >
+          </label>
+        </form>
+
+        <div class="filter-line">
+          <p id="result-count" role="status"></p>
+
+          <a id="clear" href="recipes.html" hidden>
+            Clear filters
+          </a>
+        </div>
+
+        <div id="recipes" class="recipe-grid"></div>
+
+        <p id="empty" hidden>
+          No recipes found. Try a different name, cuisine or category.
+        </p>
+
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer">
+
+        <div>
+          <a class="brand" href="index.html">
+            Global Cuisine
+          </a>
+
+          <p>
+            A place to discover recipes, share flavours,<br>
+            and bring the world to your kitchen.
+          </p>
+        </div>
+
+        <nav aria-label="Footer navigation">
+          <a href="index.html">Home</a>
+          <a href="recipes.html">Explore Recipes</a>
+          <a href="categories.html">Categories</a>
+        </nav>
+
+      </div>
+    </footer>
+
+  </body>
+</html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home | Global Cuisine</title>
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="dist/main.js"></script>
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header>
+      <div class="container header">
+        <a class="brand" href="index.html">Global Cuisine</a>
+
+        <nav aria-label="Main navigation">
+          <a href="index.html">Home</a>
+          <a href="recipes.html">Explore Recipes</a>
+          <a href="categories.html">Categories</a>
+        </nav>
+
+        <div class="account">
+          <a class="icon" href="recipes.html" aria-label="Search recipes">⌕</a>
+          <a class="icon" href="http://localhost:3000/settings" aria-label="Settings">⚙</a>
+          <a class="button secondary" href="http://localhost:3000/login">Sign In</a>
+          <a class="button" href="http://localhost:3000/register">Join Free</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="container hero-grid">
+          <div>
+            <h1>A Global Cuisine for<br>Everyone</h1>
+            <p>
+              Discover recipes from different countries, share your own, and
+              bring new flavours to your everyday cooking.
+            </p>
+            <a class="button" href="recipes.html">Explore Recipes</a>
+          </div>
+
+          <img
+            src="assets/nigerian.jpg"
+            alt="Grilled chicken with rice and plantain"
+            width="600"
+            height="340"
+          >
+        </div>
+      </section>
+
+      <section class="container section">
+        <h2>Popular Cuisines</h2>
+        <div id="popular" class="popular"></div>
+      </section>
+
+      <section class="why">
+        <div class="container section">
+          <h2>Why Global Cuisine?</h2>
+
+          <div class="features">
+            <article>
+              <span>◎</span>
+              <h3>Global Cuisines</h3>
+              <p>
+                Discover dishes and food traditions from around the world.
+              </p>
+            </article>
+
+            <article>
+              <span>▤</span>
+              <h3>Easy to Follow</h3>
+              <p>
+                Clear instructions, everyday ingredients, and inspiring recipes.
+              </p>
+            </article>
+
+            <article>
+              <span>♧</span>
+              <h3>Share & Connect</h3>
+              <p>
+                Share your recipes and learn from a community of food lovers.
+              </p>
+            </article>
+
+            <article>
+              <span>♡</span>
+              <h3>Find Your Favourites</h3>
+              <p>
+                Discover recipes that suit your taste and cooking style.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer">
+        <div>
+          <a class="brand" href="index.html">Global Cuisine</a>
+          <p>
+            A place to discover recipes, share flavours,<br>
+            and bring the world to your kitchen.
+          </p>
+        </div>
+
+        <nav aria-label="Footer navigation">
+          <a href="index.html">Home</a>
+          <a href="recipes.html">Explore Recipes</a>
+          <a href="categories.html">Categories</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
