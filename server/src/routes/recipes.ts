@@ -1,35 +1,33 @@
 import { Router } from "express";
-
-// Same shape as the frontend's Recipe interface.
-interface Recipe {
-  id: number;
-  cuisine: string;
-  name: string;
-  photo: string;
-  minutes: number;
-  likes: number;
-}
-
-// Temporary data. The database replaces this later. the ids are numbers here we can change them later to words if we want.
-const recipes: Recipe[] = [
-  { id: 1, cuisine: "Italian", name: "Lemon garlic shrimp pasta", photo: "assets/pasta.jpg", minutes: 25, likes: 172 },
-  { id: 2, cuisine: "Nigerian", name: "Jollof rice with chicken and plantain", photo: "assets/nigerian.jpg", minutes: 60, likes: 92 },
-  { id: 3, cuisine: "Indian", name: "Chickpea curry with naan", photo: "assets/indian.jpg", minutes: 35, likes: 75 },
-];
+import { prisma } from "../lib/prisma";
 
 const router = Router();
 
-// GET /api/recipes            -> all recipes
+// GET /api/recipes            -> all public recipes
 // GET /api/recipes?category=X -> only that cuisine
-router.get("/", (req, res) => {
-  const category = req.query.category;
+router.get("/", async (req, res) => {
+  const category =
+    typeof req.query.category === "string" ? req.query.category : undefined;
 
-  if (typeof category === "string") {
-    res.json(recipes.filter((r) => r.cuisine === category));
-    return;
-  }
+  const rows = await prisma.recipe.findMany({
+    where: category ? { isPublic: true, cuisine: category } : { isPublic: true },
+    include: {
+      photos: { where: { isThumbnail: true }, take: 1 },
+      _count: { select: { likes: true } },
+    },
+    orderBy: { createdAt: "asc" },
+  });
 
-  res.json(recipes);
+  res.json(
+    rows.map((r) => ({
+      id: r.id,
+      cuisine: r.cuisine,
+      name: r.name,
+      photo: r.photos[0]?.url ?? "",
+      minutes: r.minutes,
+      likes: r._count.likes,
+    })),
+  );
 });
 
 export default router;

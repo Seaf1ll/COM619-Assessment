@@ -1,0 +1,127 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Theme {
+  light
+  dark
+}
+
+enum Units {
+  metric
+  imperial
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String
+  displayName  String   @db.VarChar(50)
+  bio          String?
+  avatarUrl    String?
+  theme        Theme    @default(light)
+  units        Units    @default(metric)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  recipes    Recipe[]
+  comments   Comment[]
+  likes      Like[]
+  favourites Favourite[]
+}
+
+model Recipe {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  name        String   @db.VarChar(120)
+  description String?
+  cuisine     String   @db.VarChar(50)
+  minutes     Int
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ingredients Ingredient[]
+  steps       Step[]
+  photos      Photo[]
+  comments    Comment[]
+  likes       Like[]
+  favourites  Favourite[]
+
+  @@index([cuisine])
+}
+
+model Ingredient {
+  id       Int     @id @default(autoincrement())
+  recipeId Int
+  name     String  @db.VarChar(100)
+  quantity Float?
+  unit     String? @db.VarChar(20)
+  position Int
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model Step {
+  id          Int    @id @default(autoincrement())
+  recipeId    Int
+  stepNumber  Int
+  instruction String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, stepNumber])
+}
+
+model Photo {
+  id          Int      @id @default(autoincrement())
+  recipeId    Int
+  url         String
+  isThumbnail Boolean  @default(false)
+  position    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  recipeId  Int
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+}
+
+model Like {
+  userId    Int
+  recipeId  Int
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+}
+
+model Favourite {
+  userId    Int
+  recipeId  Int
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+}
