@@ -65,3 +65,11 @@ function recipeCard(recipe: Recipe): HTMLElement {
   card.append(photo, body);
   return card;
 }
+
+const category = new URLSearchParams(location.search).get("category") ?? undefined;
+getRecipes(category).then((recipes) => {
+  renderCuisines(recipes);
+
+  const grid = document.querySelector("#recipes");
+  if (grid) grid.replaceChildren(...recipes.map(recipeCard));
+});

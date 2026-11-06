@@ -1,3 +1,4 @@
+import { getRecipes } from "./recipes.js";
 const categoryLink = (name) => "recipes.html?category=" + encodeURIComponent(name);
 function categoryCard(name, image) {
     const link = document.createElement("a");
@@ -58,4 +59,10 @@ function recipeCard(recipe) {
     card.append(photo, body);
     return card;
 }
-export {};
+const category = new URLSearchParams(location.search).get("category") ?? undefined;
+getRecipes(category).then((recipes) => {
+    renderCuisines(recipes);
+    const grid = document.querySelector("#recipes");
+    if (grid)
+        grid.replaceChildren(...recipes.map(recipeCard));
+});
