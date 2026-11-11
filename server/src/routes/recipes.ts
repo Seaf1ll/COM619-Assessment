@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { prisma } from "../lib/prisma";
+import { toRecipeSummary } from "../lib/recipeSummary";
 
 const router = Router();
 
@@ -18,16 +19,7 @@ router.get("/", async (req, res) => {
     orderBy: { createdAt: "asc" },
   });
 
-  res.json(
-    rows.map((r) => ({
-      id: r.id,
-      cuisine: r.cuisine,
-      name: r.name,
-      photo: r.photos[0]?.url ?? "",
-      minutes: r.minutes,
-      likes: r._count.likes,
-    })),
-  );
+res.json(rows.map(toRecipeSummary));
 });
 
 export default router;
