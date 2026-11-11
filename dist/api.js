@@ -1,0 +1,35 @@
+export const API_BASE_URL = "http://localhost:3000/api";
+async function postAuth(path, body) {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok)
+        throw new Error(data.error ?? "Something went wrong");
+    return data;
+}
+export function login(email, password) {
+    return postAuth("/auth/login", { email, password });
+}
+export function register(fullName, email, password) {
+    return postAuth("/auth/register", { fullName, email, password });
+}
+export function saveSession(session) {
+    localStorage.setItem("token", session.token);
+    localStorage.setItem("user", JSON.stringify(session.user));
+}
+export function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+}
+export function getUser() {
+    try {
+        const raw = localStorage.getItem("user");
+        return raw ? JSON.parse(raw) : null;
+    }
+    catch {
+        return null;
+    }
+}
