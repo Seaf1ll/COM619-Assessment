@@ -6,7 +6,9 @@ badreddine
 kenny
 
 You should create a ".env" file if you do not have one inside the server. the ".env" file should have this: 
+
 DATABASE_URL="postgresql://neondb_owner:npg_KzOVN7FCQMa0@ep-icy-mountain-zajm7588.c-2.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
 and create a gitignore for it if you do not have it. 
 # Global Cuisine
 
