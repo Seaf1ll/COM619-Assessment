@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home | Global Cuisine</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="dist/main.js"></script>
+    <script type="module" src="dist/layout.js"></script>
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header id="site-header"></header>
+
+    <main id="main">
+      <section class="container section explore">
+        <h1>Discover Recipes From Around The World</h1>
+
+        <p>
+          Find recipes, discover cuisines from our community and share yours.
+        </p>
+
+        <form id="search" role="search">
+          <button class="button" type="submit">Explore recipes</button>
+
+          <label class="search">
+            <span>⌕</span>
+
+            <input
+              name="query"
+              type="search"
+              aria-label="Search recipes or cuisines"
+              placeholder="Search recipes or cuisines…"
+            />
+          </label>
+        </form>
+
+        <div class="filter-line">
+          <p id="result-count" role="status"></p>
+
+          <a id="clear" href="recipes.html" hidden> Clear filters </a>
+        </div>
+
+        <div id="recipes" class="recipe-grid"></div>
+
+        <p id="empty" hidden>
+          No recipes found. Try a different name, cuisine or category.
+        </p>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+  </body>
+</html>

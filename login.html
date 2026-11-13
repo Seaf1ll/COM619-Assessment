@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign In | Global Cuisine</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="dist/login.js"></script>
+  </head>
+  <body class="auth-body">
+    <header class="auth-header">
+      <div class="container header">
+        <a class="brand" href="index.html">Global Cuisine</a>
+        <p class="auth-switch">
+          Don’t have an account? <a href="join.html">Join Free</a>
+        </p>
+      </div>
+    </header>
+
+    <main class="auth-page">
+      <div class="auth-card">
+        <h1>Welcome Back!</h1>
+        <p class="auth-intro">
+          Sign in to save your favourite recipes and share your love of food
+          with the community.
+        </p>
+
+        <button type="button" class="social" disabled title="Coming soon">
+          <span class="social-icon">G</span> Continue with Google
+        </button>
+        <button type="button" class="social" disabled title="Coming soon">
+          <span class="social-icon fb">f</span> Continue with Facebook
+        </button>
+
+        <p class="divider"><span>or sign in with email</span></p>
+
+        <form id="login-form">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            placeholder="Enter your email address"
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="Enter your password"
+            required
+          />
+
+          <p id="form-error" role="alert"></p>
+          <button type="submit" class="button full">Sign In</button>
+        </form>
+
+        <p class="auth-foot">
+          Don’t have an account? <a href="join.html">Join Free</a>
+        </p>
+      </div>
+    </main>
+  </body>
+</html>
