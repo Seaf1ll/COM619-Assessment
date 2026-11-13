@@ -125,3 +125,9 @@ model Favourite {
 
   @@id([userId, recipeId])
 }
+
+model RevokedToken {
+  id        Int      @id @default(autoincrement())
+  tokenId   String   @unique
+  expiresAt DateTime
+}

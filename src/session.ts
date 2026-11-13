@@ -1,27 +1,36 @@
 import { getUser, logout } from "./api.js";
 
-const nav = document.querySelector<HTMLElement>("#auth-nav");
-
-if (nav) {
+export function initSession(): void {
+  const signIn = document.querySelector<HTMLElement>("#signin-link");
+  const join = document.querySelector<HTMLElement>("#join-link");
   const user = getUser();
 
-  if (user) {
-    const greeting = document.createElement("span");
-    greeting.textContent = `Hi, ${user.displayName}`;
+  if (!user || !signIn || !join) return;
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = "Log out";
-    button.addEventListener("click", () => {
-      logout();
-      window.location.href = "login.html";
-    });
+  const menu = document.createElement("details");
+  menu.className = "user-menu";
 
-    nav.append(greeting, button);
-  } else {
-    const link = document.createElement("a");
-    link.href = "login.html";
-    link.textContent = "Sign in";
-    nav.append(link);
-  }
+  const summary = document.createElement("summary");
+  summary.className = "button secondary";
+  summary.textContent = user.displayName;
+
+  const list = document.createElement("div");
+  list.className = "user-menu-list";
+
+  const profile = document.createElement("a");
+  profile.href = "profile.html";
+  profile.textContent = "Profile";
+
+  const out = document.createElement("button");
+  out.type = "button";
+  out.textContent = "Log out";
+  out.addEventListener("click", async () => {
+    await logout();
+    window.location.href = "login.html";
+  });
+
+  list.append(profile, out);
+  menu.append(summary, list);
+  signIn.replaceWith(menu);
+  join.remove();
 }

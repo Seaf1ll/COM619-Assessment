@@ -1,0 +1,36 @@
+.user-menu {
+  position: relative;
+}
+.user-menu summary {
+  cursor: pointer;
+  list-style: none;
+}
+.user-menu-list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 8px;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  z-index: 10;
+}
+.user-menu-list a,
+.user-menu-list button {
+  padding: 8px 12px;
+  text-align: left;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+header nav a[aria-current="page"] {
+  font-weight: 700;
+}

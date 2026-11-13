@@ -35,9 +35,19 @@ export function saveSession(session: AuthSession): void {
   localStorage.setItem("user", JSON.stringify(session.user));
 }
 
-export function logout(): void {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
+export async function logout(): Promise<void> {
+  const token = localStorage.getItem("token");
+  try {
+    if (token) {
+      await fetch(`${API_BASE_URL}/auth/logout`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    }
+  } finally {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+  }
 }
 
 export function getUser(): AuthUser | null {

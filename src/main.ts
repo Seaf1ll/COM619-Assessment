@@ -66,7 +66,8 @@ function recipeCard(recipe: Recipe): HTMLElement {
   return card;
 }
 
-const category = new URLSearchParams(location.search).get("category") ?? undefined;
+const category =
+  new URLSearchParams(location.search).get("category") ?? undefined;
 getRecipes(category).then((recipes) => {
   renderCuisines(recipes);
 
