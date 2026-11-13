@@ -1,5 +1,14 @@
 import { getUser, logout } from "./api.js";
 
+function initials(name: string): string {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 export function initSession(): void {
   const signIn = document.querySelector<HTMLElement>("#signin-link");
   const join = document.querySelector<HTMLElement>("#join-link");
@@ -7,30 +16,40 @@ export function initSession(): void {
 
   if (!user || !signIn || !join) return;
 
-  const menu = document.createElement("details");
-  menu.className = "user-menu";
-
-  const summary = document.createElement("summary");
-  summary.className = "button secondary";
-  summary.textContent = user.displayName;
-
-  const list = document.createElement("div");
-  list.className = "user-menu-list";
+  const addRecipe = document.createElement("a");
+  addRecipe.className = "button";
+  addRecipe.href = "create-recipe.html";
+  addRecipe.textContent = "+ Add Recipe";
 
   const profile = document.createElement("a");
+  profile.className = "profile-pill";
   profile.href = "profile.html";
-  profile.textContent = "Profile";
+
+  let avatar: HTMLElement;
+  if (user.avatarUrl) {
+    const img = document.createElement("img");
+    img.src = user.avatarUrl;
+    img.alt = "";
+    avatar = img;
+  } else {
+    avatar = document.createElement("span");
+    avatar.textContent = initials(user.displayName);
+  }
+  avatar.className = "avatar";
+
+  const name = document.createElement("span");
+  name.textContent = user.displayName;
+  profile.append(avatar, name);
 
   const out = document.createElement("button");
   out.type = "button";
-  out.textContent = "Log out";
+  out.className = "button secondary";
+  out.textContent = "Sign Out";
   out.addEventListener("click", async () => {
     await logout();
     window.location.href = "login.html";
   });
 
-  list.append(profile, out);
-  menu.append(summary, list);
-  signIn.replaceWith(menu);
+  signIn.replaceWith(addRecipe, profile, out);
   join.remove();
 }
