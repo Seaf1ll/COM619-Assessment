@@ -4,6 +4,7 @@ Contributors:
 Michael
 badreddine
 kenny
+DATABASE_URL="postgresql://neondb_owner:npg_KzOVN7FCQMa0@ep-icy-mountain-zajm7588.c-2.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
 # Global Cuisine
 
 **Global Cuisine** is a recipe-sharing web application where people can discover dishes from around the world, share their own recipes, and save the ones they love. It is being built by a team of four for the **COM619 DevOps** module at Solent University, with a focus on agile teamwork, Git workflow, continuous integration and delivery, and monitoring.
