@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAuth, AuthedRequest } from "../middleware/requireAuth";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
@@ -99,6 +100,15 @@ router.post("/logout", async (req, res) => {
     // token already invalid, nothing to do
   }
   res.status(204).end();
+});
+
+// GET /api/auth/me
+router.get("/me", requireAuth, async (req, res) => {
+  const user = await prisma.user.findUnique({
+    where: { id: (req as AuthedRequest).userId },
+    select: { id: true, email: true, displayName: true, avatarUrl: true },
+  });
+  res.json(user);
 });
 
 export default router;
