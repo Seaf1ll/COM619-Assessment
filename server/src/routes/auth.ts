@@ -55,7 +55,7 @@ router.post("/register", async (req, res) => {
 
   res.status(201).json({
     token: makeToken(user.id),
-    user: { id: user.id, email: user.email, displayName: user.displayName },
+    user: { id: user.id, email: user.email, displayName: user.displayName, theme: user.theme, units: user.units, },
   });
 });
 
@@ -78,7 +78,7 @@ router.post("/login", async (req, res) => {
 
   res.json({
     token: makeToken(user.id),
-    user: { id: user.id, email: user.email, displayName: user.displayName },
+    user: { id: user.id, email: user.email, displayName: user.displayName , theme: user.theme, units: user.units, },
   });
 });
 
