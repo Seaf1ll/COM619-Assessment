@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings | Global Cuisine</title>
+    <script>document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";</script>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="dist/layout.js"></script>
+    <script type="module" src="dist/settings.js"></script>
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header id="site-header"></header>
+
+    <main id="main">
+      <section class="container section settings">
+        <h1>Settings</h1>
+        <p class="settings-intro" id="settings-status"></p>
+
+        <form id="settings-form" class="settings-card">
+          <fieldset>
+            <legend>Appearance</legend>
+            <label class="option">
+              <input type="radio" name="theme" value="light" /> Light
+            </label>
+            <label class="option">
+              <input type="radio" name="theme" value="dark" /> Dark
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Measurement units</legend>
+            <label class="option">
+              <input type="radio" name="units" value="metric" /> Metric (g, ml, °C)
+            </label>
+            <label class="option">
+              <input type="radio" name="units" value="imperial" /> Imperial (oz, cups, °F)
+            </label>
+          </fieldset>
+
+          <p id="form-error" role="alert"></p>
+          <button type="submit" class="button">Save settings</button>
+          <p id="form-success" role="status"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+  </body>
+</html>
