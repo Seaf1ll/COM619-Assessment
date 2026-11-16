@@ -7,7 +7,9 @@ kenny
 
 You should create a ".env" file if you do not have one inside the server. the ".env" file should have this: 
 
-DATABASE_URL="postgresql://neondb_owner:npg_KzOVN7FCQMa0@ep-icy-mountain-zajm7588.c-2.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DATABASE_URL="postgresql://neondb_owner:npg_i8EekJbdO1hp@ep-icy-mountain-zajm7588.c-2.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
+JWT_SECRET=" run this command in ur terminal: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))" / then copy and past what you get" 
 
 and create a gitignore for it if you do not have it. 
 after that you install the prisma 
