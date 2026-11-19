@@ -19,6 +19,10 @@ export function register(fullName, email, password) {
 export function saveSession(session) {
     localStorage.setItem("token", session.token);
     localStorage.setItem("user", JSON.stringify(session.user));
+    if (session.user.theme)
+        localStorage.setItem("theme", session.user.theme);
+    if (session.user.units)
+        localStorage.setItem("units", session.user.units);
 }
 export async function logout() {
     const token = localStorage.getItem("token");

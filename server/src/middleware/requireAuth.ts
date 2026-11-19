@@ -2,40 +2,46 @@ import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { prisma } from "../lib/prisma";
 
-export interface AuthedRequest extends Request {
-  userId?: number;
-}
-
+// Runs before protected routes: only lets the request through with a valid,
+// unexpired, not-logged-out token. Puts the user's id in res.locals.userId.
 export async function requireAuth(
-  req: AuthedRequest,
+  req: Request,
   res: Response,
   next: NextFunction,
-): Promise<void> {
-  const token = (req.headers.authorization ?? "").replace("Bearer ", "");
-  if (!token) {
+) {
+  const header = req.headers.authorization ?? "";
+  if (!header.startsWith("Bearer ")) {
+    res.status(401).json({ error: "Please sign in" });
+    return;
+  }
+  const token = header.slice("Bearer ".length);
+
+  let payload: jwt.JwtPayload;
+  try {
+    payload = jwt.verify(
+      token,
+      process.env.JWT_SECRET as string,
+    ) as jwt.JwtPayload;
+  } catch {
+    res.status(401).json({ error: "Your session has expired. Please sign in again" });
+    return;
+  }
+
+  if (typeof payload.userId !== "number") {
     res.status(401).json({ error: "Please sign in" });
     return;
   }
 
-  try {
-    const payload = jwt.verify(
-      token,
-      process.env.JWT_SECRET as string,
-    ) as jwt.JwtPayload;
-
-    if (payload.jti) {
-      const revoked = await prisma.revokedToken.findUnique({
-        where: { tokenId: payload.jti },
-      });
-      if (revoked) {
-        res.status(401).json({ error: "Session ended, please sign in again" });
-        return;
-      }
+  if (payload.jti) {
+    const revoked = await prisma.revokedToken.findUnique({
+      where: { tokenId: payload.jti },
+    });
+    if (revoked) {
+      res.status(401).json({ error: "You have signed out. Please sign in again" });
+      return;
     }
-
-    req.userId = payload.userId as number;
-    next();
-  } catch {
-    res.status(401).json({ error: "Invalid or expired token" });
   }
+
+  res.locals.userId = payload.userId;
+  next();
 }
