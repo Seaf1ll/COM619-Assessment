@@ -1,0 +1,175 @@
+import { getRecipe, getUser, type RecipeDetail } from "./api.js";
+
+const root = document.querySelector<HTMLElement>("#recipe-root")!;
+
+function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className?: string,
+  text?: string,
+): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function formatDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+function ingredientText(item: RecipeDetail["ingredients"][number]): string {
+  const amount = [item.quantity, item.unit]
+    .filter((part) => part !== null && part !== undefined)
+    .join(" ");
+  return amount ? `${amount} ${item.name}` : item.name;
+}
+
+function render(recipe: RecipeDetail): void {
+  const user = getUser();
+  document.title = `${recipe.name} | Global Cuisine`;
+  root.replaceChildren();
+
+  // Top part: photo and summary
+  const top = el("section", "recipe-top");
+  const photo = recipe.photos.find((p) => p.isThumbnail) ?? recipe.photos[0];
+  if (photo) {
+    const img = el("img", "recipe-photo");
+    img.src = photo.url;
+    img.alt = recipe.name;
+    top.append(img);
+  }
+
+  const info = el("div", "recipe-info");
+  info.append(el("p", "recipe-tag", recipe.cuisine));
+  info.append(el("h1", undefined, recipe.name));
+  if (recipe.description) {
+    info.append(el("p", "recipe-description", recipe.description));
+  }
+  info.append(el("p", "recipe-meta", `${recipe.minutes} minutes in total`));
+
+  const author = el("p", "recipe-author");
+  const authorName = recipe.viewer.isOwner
+    ? `${recipe.author.displayName} (you)`
+    : recipe.author.displayName;
+  author.append(
+    el("strong", undefined, authorName),
+    el("span", undefined, `Published ${formatDate(recipe.createdAt)}`),
+    el("span", "recipe-badge", recipe.isPublic ? "Public" : "Private"),
+  );
+  info.append(author);
+
+  const actions = el("div", "recipe-actions");
+  const like = el("button", "button secondary", `Like (${recipe.likes})`);
+  like.type = "button";
+  const favourite = el("button", "button secondary", "Favourite");
+  favourite.type = "button";
+  actions.append(like, favourite);
+
+  if (recipe.viewer.isOwner) {
+    const edit = el("button", "button secondary", "Edit Recipe");
+    edit.type = "button";
+    const remove = el("button", "button secondary", "Delete");
+    remove.type = "button";
+    actions.append(edit, remove);
+  }
+  info.append(actions);
+
+  if (!user) {
+    const note = el("p", "recipe-signin");
+    const link = el("a", undefined, "Sign in");
+    link.href = "login.html";
+    note.append(link, " to save recipes to your collection.");
+    info.append(note);
+  }
+
+  top.append(info);
+
+  // Middle part: ingredients and steps
+  const body = el("div", "recipe-body");
+
+  const ingredients = el("section", "recipe-ingredients");
+  ingredients.append(el("h2", undefined, "Ingredients"));
+  if (recipe.ingredients.length === 0) {
+    ingredients.append(el("p", "recipe-empty", "No ingredients added yet."));
+  } else {
+    const list = el("ul");
+    recipe.ingredients.forEach((item) =>
+      list.append(el("li", undefined, ingredientText(item))),
+    );
+    ingredients.append(list);
+  }
+
+  const steps = el("section", "recipe-steps");
+  steps.append(el("h2", undefined, "Cooking steps"));
+  if (recipe.steps.length === 0) {
+    steps.append(el("p", "recipe-empty", "No steps added yet."));
+  } else {
+    const list = el("ol");
+    recipe.steps.forEach((step) =>
+      list.append(el("li", undefined, step.instruction)),
+    );
+    steps.append(list);
+  }
+
+  body.append(ingredients, steps);
+
+  // Bottom part: comments
+  const comments = el("section", "recipe-comments");
+  comments.append(el("h2", undefined, `Comments (${recipe.comments.length})`));
+
+  const box = el("div", "comment-box");
+  if (user) {
+    const label = el("label", undefined, `Comment as ${user.displayName}`);
+    label.htmlFor = "comment-text";
+    const textarea = el("textarea");
+    textarea.id = "comment-text";
+    textarea.placeholder = "Write a comment...";
+    const post = el("button", "button", "Post Comment");
+    post.type = "button";
+    box.append(label, textarea, post);
+  } else {
+    const message = el("p", "recipe-signin", "Want to join the conversation? ");
+    const signIn = el("a", undefined, "Sign In");
+    signIn.href = "login.html";
+    const join = el("a", undefined, "Join Free");
+    join.href = "join.html";
+    message.append(signIn, " or ", join, " to leave a comment.");
+    box.append(message);
+  }
+  comments.append(box);
+
+  recipe.comments.forEach((c) => {
+    const item = el("article", "comment");
+    const head = el("div", "comment-head");
+    head.append(
+      el("strong", undefined, c.author.displayName),
+      el("span", undefined, formatDate(c.createdAt)),
+    );
+    item.append(head, el("p", undefined, c.body));
+    comments.append(item);
+  });
+
+  root.append(top, body, comments);
+}
+
+async function load(): Promise<void> {
+  const id = Number(new URLSearchParams(window.location.search).get("id"));
+  if (!Number.isInteger(id) || id < 1) {
+    root.replaceChildren(el("p", "recipe-message", "No recipe was chosen."));
+    return;
+  }
+
+  try {
+    render(await getRecipe(id));
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Could not load the recipe.";
+    root.replaceChildren(el("p", "recipe-message", message));
+  }
+}
+
+void load();

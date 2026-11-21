@@ -48,3 +48,14 @@ export function getUser() {
         return null;
     }
 }
+export async function getRecipe(id) {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_BASE_URL}/recipes/${id}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (response.status === 404)
+        throw new Error("This recipe could not be found.");
+    if (!response.ok)
+        throw new Error("Could not load the recipe.");
+    return response.json();
+}

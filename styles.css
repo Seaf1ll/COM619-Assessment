@@ -532,3 +532,195 @@ button.icon {
   background: #0c4a6e;
   color: #7dd3fc;
 }
+
+/* ---------- Recipe detail page ---------- */
+.recipe-page {
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+.recipe-message {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.recipe-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.recipe-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.recipe-tag {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.recipe-info h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.recipe-description {
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.recipe-meta {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.recipe-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 12px;
+}
+.recipe-author span {
+  color: var(--muted);
+}
+.recipe-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11px;
+}
+.recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.recipe-signin {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.recipe-signin a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.recipe-body {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 40px;
+  margin-top: 48px;
+}
+.recipe-body h2,
+.recipe-comments h2 {
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.recipe-ingredients ul {
+  margin: 0;
+  padding: 16px 20px 16px 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.recipe-ingredients li {
+  margin: 6px 0;
+}
+.recipe-steps ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.recipe-steps li {
+  margin: 0 0 16px;
+  padding-left: 6px;
+  font-size: 14px;
+}
+.recipe-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.recipe-comments {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.comment-box {
+  padding: 16px;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.comment-box label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.comment-box textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  resize: vertical;
+}
+.comment-box .button {
+  margin-top: 10px;
+}
+.comment {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.comment-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.comment-head span {
+  color: var(--muted);
+}
+.comment p {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 800px) {
+  .recipe-top,
+  .recipe-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Clickable recipe cards ---------- */
+.recipe-card {
+  position: relative;
+}
+.recipe-card h2 a {
+  color: inherit;
+}
+.recipe-card h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.recipe-card:hover {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.recipe-card:hover h2 a {
+  color: var(--blue);
+}
+.recipe-card h2 a:focus-visible::after {
+  outline: 2px solid var(--blue);
+}

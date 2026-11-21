@@ -47,7 +47,10 @@ function recipeCard(recipe) {
     label.className = "eyebrow";
     label.textContent = recipe.cuisine;
     const heading = document.createElement("h2");
-    heading.textContent = recipe.name;
+    const link = document.createElement("a");
+    link.href = "recipeDetails.html?id=" + recipe.id;
+    link.textContent = recipe.name;
+    heading.append(link);
     const meta = document.createElement("div");
     meta.className = "recipe-meta";
     const time = document.createElement("span");

@@ -36,8 +36,8 @@ export function register(fullName: string, email: string, password: string) {
 export function saveSession(session: AuthSession): void {
   localStorage.setItem("token", session.token);
   localStorage.setItem("user", JSON.stringify(session.user));
-  if(session.user.theme) localStorage.setItem("theme", session.user.theme);
-  if(session.user.units) localStorage.setItem("units", session.user.units);
+  if (session.user.theme) localStorage.setItem("theme", session.user.theme);
+  if (session.user.units) localStorage.setItem("units", session.user.units);
 }
 
 export async function logout(): Promise<void> {
@@ -62,4 +62,38 @@ export function getUser(): AuthUser | null {
   } catch {
     return null;
   }
+}
+
+export interface RecipeDetail {
+  id: number;
+  name: string;
+  description: string | null;
+  cuisine: string;
+  minutes: number;
+  isPublic: boolean;
+  createdAt: string;
+  author: { id: number; displayName: string; avatarUrl: string | null };
+  photos: { url: string; isThumbnail: boolean }[];
+  ingredients: { name: string; quantity: number | null; unit: string | null }[];
+  steps: { stepNumber: number; instruction: string }[];
+  comments: {
+    id: number;
+    body: string;
+    createdAt: string;
+    author: { id: number; displayName: string; avatarUrl: string | null };
+  }[];
+  likes: number;
+  favourites: number;
+  viewer: { isOwner: boolean; liked: boolean; favourited: boolean };
+}
+
+export async function getRecipe(id: number): Promise<RecipeDetail> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE_URL}/recipes/${id}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (response.status === 404)
+    throw new Error("This recipe could not be found.");
+  if (!response.ok) throw new Error("Could not load the recipe.");
+  return response.json();
 }
