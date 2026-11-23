@@ -3,6 +3,7 @@ import cors from "cors";
 import recipesRouter from "./routes/recipes";
 import authRouter from "./routes/auth";
 import usersRouter from "./routes/users";
+import interactionsRouter from "./routes/interactions";
 
 const app = express();
 
@@ -17,5 +18,6 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/recipes", recipesRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
+app.use("/api", interactionsRouter);
 
 export default app;

@@ -97,3 +97,53 @@ export async function getRecipe(id: number): Promise<RecipeDetail> {
   if (!response.ok) throw new Error("Could not load the recipe.");
   return response.json();
 }
+
+async function send(
+  method: string,
+  path: string,
+  body?: object,
+): Promise<Response> {
+  const token = localStorage.getItem("token");
+  const headers: Record<string, string> = {};
+  if (body) headers["Content-Type"] = "application/json";
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error ?? "Something went wrong");
+  }
+  return response;
+}
+
+export async function setLike(recipeId: number, liked: boolean) {
+  const response = await send(
+    liked ? "POST" : "DELETE",
+    `/recipes/${recipeId}/like`,
+  );
+  return (await response.json()) as { liked: boolean; likes: number };
+}
+
+export async function setFavourite(recipeId: number, favourited: boolean) {
+  const response = await send(
+    favourited ? "POST" : "DELETE",
+    `/recipes/${recipeId}/favourite`,
+  );
+  return (await response.json()) as { favourited: boolean };
+}
+
+export async function addComment(recipeId: number, body: string) {
+  const response = await send("POST", `/recipes/${recipeId}/comments`, {
+    body,
+  });
+  return (await response.json()) as RecipeDetail["comments"][number];
+}
+
+export async function deleteComment(commentId: number): Promise<void> {
+  await send("DELETE", `/comments/${commentId}`);
+}

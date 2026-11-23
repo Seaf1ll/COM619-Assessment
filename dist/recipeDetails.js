@@ -1,4 +1,4 @@
-import { getRecipe, getUser } from "./api.js";
+import { addComment, deleteComment, getRecipe, getUser, setFavourite, setLike, } from "./api.js";
 const root = document.querySelector("#recipe-root");
 function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -47,11 +47,71 @@ function render(recipe) {
         : recipe.author.displayName;
     author.append(el("strong", undefined, authorName), el("span", undefined, `Published ${formatDate(recipe.createdAt)}`), el("span", "recipe-badge", recipe.isPublic ? "Public" : "Private"));
     info.append(author);
+    let liked = recipe.viewer.liked;
+    let likes = recipe.likes;
+    let favourited = recipe.viewer.favourited;
     const actions = el("div", "recipe-actions");
-    const like = el("button", "button secondary", `Like (${recipe.likes})`);
+    const like = el("button", "button secondary");
     like.type = "button";
-    const favourite = el("button", "button secondary", "Favourite");
+    const favourite = el("button", "button secondary");
     favourite.type = "button";
+    const actionError = el("p", "recipe-error");
+    const paintButtons = () => {
+        like.textContent = `${liked ? "Liked" : "Like"} (${likes})`;
+        like.classList.toggle("active", liked);
+        favourite.textContent = favourited ? "Favourited" : "Favourite";
+        favourite.classList.toggle("active", favourited);
+    };
+    paintButtons();
+    // Guests are sent to sign in first.
+    const needLogin = () => {
+        if (user)
+            return false;
+        window.location.href = "login.html";
+        return true;
+    };
+    like.addEventListener("click", async () => {
+        if (needLogin())
+            return;
+        like.disabled = true;
+        actionError.textContent = "";
+        try {
+            const result = await setLike(recipe.id, !liked);
+            liked = result.liked;
+            likes = result.likes;
+            recipe.viewer.liked = liked;
+            recipe.likes = likes;
+        }
+        catch (error) {
+            actionError.textContent =
+                error instanceof Error ? error.message : "Could not update the like";
+        }
+        finally {
+            like.disabled = false;
+            paintButtons();
+        }
+    });
+    favourite.addEventListener("click", async () => {
+        if (needLogin())
+            return;
+        favourite.disabled = true;
+        actionError.textContent = "";
+        try {
+            const result = await setFavourite(recipe.id, !favourited);
+            favourited = result.favourited;
+            recipe.viewer.favourited = favourited;
+        }
+        catch (error) {
+            actionError.textContent =
+                error instanceof Error
+                    ? error.message
+                    : "Could not update the favourite";
+        }
+        finally {
+            favourite.disabled = false;
+            paintButtons();
+        }
+    });
     actions.append(like, favourite);
     if (recipe.viewer.isOwner) {
         const edit = el("button", "button secondary", "Edit Recipe");
@@ -104,7 +164,27 @@ function render(recipe) {
         textarea.placeholder = "Write a comment...";
         const post = el("button", "button", "Post Comment");
         post.type = "button";
-        box.append(label, textarea, post);
+        const commentError = el("p", "recipe-error");
+        post.addEventListener("click", async () => {
+            const text = textarea.value.trim();
+            if (!text) {
+                commentError.textContent = "Write something first.";
+                return;
+            }
+            post.disabled = true;
+            commentError.textContent = "";
+            try {
+                const saved = await addComment(recipe.id, text);
+                recipe.comments.unshift(saved);
+                render(recipe);
+            }
+            catch (error) {
+                commentError.textContent =
+                    error instanceof Error ? error.message : "Could not post the comment";
+                post.disabled = false;
+            }
+        });
+        box.append(label, textarea, post, commentError);
     }
     else {
         const message = el("p", "recipe-signin", "Want to join the conversation? ");
@@ -120,6 +200,22 @@ function render(recipe) {
         const item = el("article", "comment");
         const head = el("div", "comment-head");
         head.append(el("strong", undefined, c.author.displayName), el("span", undefined, formatDate(c.createdAt)));
+        if (user && user.id === c.author.id) {
+            const remove = el("button", "comment-delete", "Delete");
+            remove.type = "button";
+            remove.addEventListener("click", async () => {
+                remove.disabled = true;
+                try {
+                    await deleteComment(c.id);
+                    recipe.comments = recipe.comments.filter((x) => x.id !== c.id);
+                    render(recipe);
+                }
+                catch {
+                    remove.disabled = false;
+                }
+            });
+            head.append(remove);
+        }
         item.append(head, el("p", undefined, c.body));
         comments.append(item);
     });
