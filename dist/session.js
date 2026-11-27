@@ -15,7 +15,7 @@ export function initSession() {
         return;
     const addRecipe = document.createElement("a");
     addRecipe.className = "button";
-    addRecipe.href = "create-recipe.html";
+    addRecipe.href = "addRecipe.html";
     addRecipe.textContent = "+ Add Recipe";
     const profile = document.createElement("a");
     profile.className = "profile-pill";

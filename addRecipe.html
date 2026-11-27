@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Add Recipe | Global Cuisine</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="dist/layout.js"></script>
+    <script type="module" src="dist/addRecipe.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header id="site-header"></header>
+
+    <main id="main">
+      <div class="container add-page">
+        <h1>Create a New Recipe</h1>
+        <p class="add-intro">
+          Share your culinary creation with food lovers around the world. Photo
+          upload is coming soon.
+        </p>
+
+        <form id="recipe-form" novalidate>
+          <section class="add-card">
+            <label for="name">Recipe Title</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              maxlength="120"
+              placeholder="e.g., Classic Jollof Rice"
+            />
+
+            <label for="description">Short Description</label>
+            <textarea
+              id="description"
+              name="description"
+              rows="3"
+              placeholder="Briefly describe the flavours, aroma, or story behind this dish..."
+            ></textarea>
+
+            <div class="add-row">
+              <div>
+                <label for="cuisine">Cuisine</label>
+                <input
+                  id="cuisine"
+                  name="cuisine"
+                  type="text"
+                  list="cuisines"
+                  maxlength="50"
+                  placeholder="e.g., Nigerian"
+                />
+                <datalist id="cuisines">
+                  <option value="Nigerian"></option>
+                  <option value="Indian"></option>
+                  <option value="Italian"></option>
+                  <option value="Mexican"></option>
+                  <option value="Chinese"></option>
+                  <option value="Japanese"></option>
+                  <option value="Thai"></option>
+                  <option value="French"></option>
+                  <option value="American"></option>
+                  <option value="International"></option>
+                </datalist>
+              </div>
+              <div>
+                <label for="minutes">Total time (minutes)</label>
+                <input
+                  id="minutes"
+                  name="minutes"
+                  type="number"
+                  min="1"
+                  max="1440"
+                  placeholder="e.g., 60"
+                />
+              </div>
+            </div>
+
+            <fieldset class="privacy">
+              <legend>Recipe Privacy</legend>
+              <label class="radio">
+                <input type="radio" name="privacy" value="public" checked />
+                <span
+                  ><strong>Public</strong>Anyone can view, like, and comment on
+                  this recipe</span
+                >
+              </label>
+              <label class="radio">
+                <input type="radio" name="privacy" value="private" />
+                <span
+                  ><strong>Private</strong>Only visible to you in your personal
+                  collection</span
+                >
+              </label>
+            </fieldset>
+          </section>
+
+          <section class="add-card">
+            <h2>Ingredients</h2>
+            <p class="add-hint">
+              List everything you’ll need, including quantities and units.
+            </p>
+            <div id="ingredient-rows"></div>
+            <button type="button" id="add-ingredient" class="add-more">
+              + Add Another Ingredient
+            </button>
+          </section>
+
+          <section class="add-card">
+            <h2>Cooking Steps</h2>
+            <p class="add-hint">
+              Break your recipe into simple, easy-to-follow steps.
+            </p>
+            <div id="step-rows"></div>
+            <button type="button" id="add-step" class="add-more">
+              + Add Another Step
+            </button>
+          </section>
+
+          <p id="form-error" role="alert"></p>
+          <div class="add-actions">
+            <a class="button secondary" href="recipes.html">Cancel</a>
+            <button type="submit" class="button">Publish Recipe</button>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+  </body>
+</html>

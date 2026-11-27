@@ -5,6 +5,8 @@ export interface AuthUser {
   email: string;
   displayName: string;
   avatarUrl?: string | null;
+  theme?: "light" | "dark";
+  units?: "metric" | "imperial";
 }
 
 export interface AuthSession {
@@ -34,6 +36,8 @@ export function register(fullName: string, email: string, password: string) {
 export function saveSession(session: AuthSession): void {
   localStorage.setItem("token", session.token);
   localStorage.setItem("user", JSON.stringify(session.user));
+  if (session.user.theme) localStorage.setItem("theme", session.user.theme);
+  if (session.user.units) localStorage.setItem("units", session.user.units);
 }
 
 export async function logout(): Promise<void> {
@@ -58,4 +62,103 @@ export function getUser(): AuthUser | null {
   } catch {
     return null;
   }
+}
+
+export interface RecipeDetail {
+  id: number;
+  name: string;
+  description: string | null;
+  cuisine: string;
+  minutes: number;
+  isPublic: boolean;
+  createdAt: string;
+  author: { id: number; displayName: string; avatarUrl: string | null };
+  photos: { url: string; isThumbnail: boolean }[];
+  ingredients: { name: string; quantity: number | null; unit: string | null }[];
+  steps: { stepNumber: number; instruction: string }[];
+  comments: {
+    id: number;
+    body: string;
+    createdAt: string;
+    author: { id: number; displayName: string; avatarUrl: string | null };
+  }[];
+  likes: number;
+  favourites: number;
+  viewer: { isOwner: boolean; liked: boolean; favourited: boolean };
+}
+
+export async function getRecipe(id: number): Promise<RecipeDetail> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE_URL}/recipes/${id}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (response.status === 404)
+    throw new Error("This recipe could not be found.");
+  if (!response.ok) throw new Error("Could not load the recipe.");
+  return response.json();
+}
+
+async function send(
+  method: string,
+  path: string,
+  body?: object,
+): Promise<Response> {
+  const token = localStorage.getItem("token");
+  const headers: Record<string, string> = {};
+  if (body) headers["Content-Type"] = "application/json";
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error ?? "Something went wrong");
+  }
+  return response;
+}
+
+export async function setLike(recipeId: number, liked: boolean) {
+  const response = await send(
+    liked ? "POST" : "DELETE",
+    `/recipes/${recipeId}/like`,
+  );
+  return (await response.json()) as { liked: boolean; likes: number };
+}
+
+export async function setFavourite(recipeId: number, favourited: boolean) {
+  const response = await send(
+    favourited ? "POST" : "DELETE",
+    `/recipes/${recipeId}/favourite`,
+  );
+  return (await response.json()) as { favourited: boolean };
+}
+
+export async function addComment(recipeId: number, body: string) {
+  const response = await send("POST", `/recipes/${recipeId}/comments`, {
+    body,
+  });
+  return (await response.json()) as RecipeDetail["comments"][number];
+}
+
+export async function deleteComment(commentId: number): Promise<void> {
+  await send("DELETE", `/comments/${commentId}`);
+}
+
+export interface NewRecipe {
+  name: string;
+  description: string;
+  cuisine: string;
+  minutes: number;
+  isPublic: boolean;
+  ingredients: { name: string; quantity: number | null; unit: string }[];
+  steps: string[];
+}
+
+export async function createRecipe(recipe: NewRecipe): Promise<{ id: number }> {
+  const response = await send("POST", "/recipes", recipe);
+  return (await response.json()) as { id: number };
 }

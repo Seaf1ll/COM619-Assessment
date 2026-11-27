@@ -1,4 +1,6 @@
 import { initSession } from "./session.js";
+import { applyTheme, getTheme } from "./theme.js";
+import { savePreferences } from "./preferences.js";
 const headerHtml = `
   <div class="container header">
     <a class="brand" href="index.html">Global Cuisine</a>
@@ -11,6 +13,7 @@ const headerHtml = `
 
     <div class="account">
       <a class="icon" href="recipes.html" aria-label="Search recipes">⌕</a>
+      <button type="button" class="icon" id="theme-toggle" aria-label="Switch to dark mode">☾</button>
       <a class="icon" href="settings.html" aria-label="Settings">⚙</a>
       <a class="button secondary" id="signin-link" href="login.html">Sign In</a>
       <a class="button" id="join-link" href="join.html">Join Free</a>
@@ -45,5 +48,14 @@ document
     if (link.getAttribute("href") === currentPage) {
         link.setAttribute("aria-current", "page");
     }
+});
+// Dark mode: show the saved theme and make the moon/sun button switch it.
+applyTheme(getTheme());
+document.querySelector("#theme-toggle")?.addEventListener("click", () => {
+    const next = getTheme() === "dark" ? "light" : "dark";
+    applyTheme(next);
+    // Saves on this device straight away, and to the account if logged in.
+    // If the account save fails, the device setting still works, so we ignore it.
+    savePreferences({ theme: next }).catch(() => { });
 });
 initSession();

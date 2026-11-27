@@ -450,3 +450,449 @@ footer {
   font-weight: 700;
   object-fit: cover;
 }
+
+/* ---------- Theme button (a <button> styled like the other icons) ---------- */
+button.icon {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Settings page ---------- */
+.settings h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.settings-intro {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0 0 24px;
+}
+.settings-card {
+  max-width: 520px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+}
+.settings-card fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 20px;
+}
+.settings-card legend {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+#form-success {
+  min-height: 18px;
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: #16a34a;
+}
+
+/* ---------- Dark mode ---------- */
+:root[data-theme="dark"] {
+  --navy: #020617;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #334155;
+  --soft: #0f172a;
+  color-scheme: dark;
+}
+[data-theme="dark"] body {
+  background: #0b1220;
+}
+[data-theme="dark"] header,
+[data-theme="dark"] .skip,
+[data-theme="dark"] .button.secondary,
+[data-theme="dark"] .user-menu-list,
+[data-theme="dark"] .auth-card,
+[data-theme="dark"] .social,
+[data-theme="dark"] .auth-card form input,
+[data-theme="dark"] .profile-pill,
+[data-theme="dark"] .settings-card {
+  background: #1e293b;
+}
+[data-theme="dark"] .icon,
+[data-theme="dark"] .button.secondary:hover {
+  background: #334155;
+}
+[data-theme="dark"] .features article span {
+  background: #0c4a6e;
+  color: #7dd3fc;
+}
+
+/* ---------- Recipe detail page ---------- */
+.recipe-page {
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+.recipe-message {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.recipe-top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+.recipe-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.recipe-tag {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.recipe-info h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  margin-bottom: 12px;
+}
+.recipe-description {
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.recipe-meta {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.recipe-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 12px;
+}
+.recipe-author span {
+  color: var(--muted);
+}
+.recipe-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 11px;
+}
+.recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.recipe-signin {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.recipe-signin a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+
+.recipe-body {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 40px;
+  margin-top: 48px;
+}
+.recipe-body h2,
+.recipe-comments h2 {
+  font-size: 22px;
+  margin-bottom: 16px;
+}
+.recipe-ingredients ul {
+  margin: 0;
+  padding: 16px 20px 16px 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+}
+.recipe-ingredients li {
+  margin: 6px 0;
+}
+.recipe-steps ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.recipe-steps li {
+  margin: 0 0 16px;
+  padding-left: 6px;
+  font-size: 14px;
+}
+.recipe-empty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.recipe-comments {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+.comment-box {
+  padding: 16px;
+  margin-bottom: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--soft);
+}
+.comment-box label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.comment-box textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  resize: vertical;
+}
+.comment-box .button {
+  margin-top: 10px;
+}
+.comment {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.comment-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+.comment-head span {
+  color: var(--muted);
+}
+.comment p {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 800px) {
+  .recipe-top,
+  .recipe-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Clickable recipe cards ---------- */
+.recipe-card {
+  position: relative;
+}
+.recipe-card h2 a {
+  color: inherit;
+}
+.recipe-card h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.recipe-card:hover {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+}
+.recipe-card:hover h2 a {
+  color: var(--blue);
+}
+.recipe-card h2 a:focus-visible::after {
+  outline: 2px solid var(--blue);
+}
+
+.recipe-actions .button.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.recipe-error {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+.comment-delete {
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  color: #dc2626;
+  cursor: pointer;
+}
+
+/* ---------- Add recipe page ---------- */
+.add-page {
+  max-width: 760px;
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+.add-page h1 {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+.add-intro {
+  margin: 0 0 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.add-card {
+  padding: 24px;
+  margin-bottom: 20px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.add-card h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.add-hint {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.add-card label,
+.privacy legend {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.add-card input:not([type="radio"]),
+.add-card textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+}
+.add-card input:focus,
+.add-card textarea:focus {
+  outline: 2px solid var(--blue);
+  border-color: var(--blue);
+}
+.add-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.privacy {
+  border: 0;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.add-card label.radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 8px 0;
+  font-weight: 400;
+}
+.radio input {
+  width: auto;
+  margin-top: 3px;
+}
+.radio strong {
+  display: block;
+  font-size: 13px;
+}
+.radio span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ingredient-row {
+  display: grid;
+  grid-template-columns: 90px 80px 1fr auto;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+#step-rows {
+  counter-reset: step;
+}
+.step-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-left: 36px;
+  counter-increment: step;
+}
+.step-row::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 700;
+}
+.row-remove {
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  color: #dc2626;
+  cursor: pointer;
+}
+.add-more {
+  width: 100%;
+  padding: 10px;
+  margin-top: 4px;
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue);
+  cursor: pointer;
+}
+.add-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 800px) {
+  .add-row {
+    grid-template-columns: 1fr;
+  }
+  .ingredient-row {
+    grid-template-columns: 70px 70px 1fr auto;
+  }
+}

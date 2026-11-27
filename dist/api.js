@@ -19,6 +19,10 @@ export function register(fullName, email, password) {
 export function saveSession(session) {
     localStorage.setItem("token", session.token);
     localStorage.setItem("user", JSON.stringify(session.user));
+    if (session.user.theme)
+        localStorage.setItem("theme", session.user.theme);
+    if (session.user.units)
+        localStorage.setItem("units", session.user.units);
 }
 export async function logout() {
     const token = localStorage.getItem("token");
@@ -43,4 +47,54 @@ export function getUser() {
     catch {
         return null;
     }
+}
+export async function getRecipe(id) {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_BASE_URL}/recipes/${id}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (response.status === 404)
+        throw new Error("This recipe could not be found.");
+    if (!response.ok)
+        throw new Error("Could not load the recipe.");
+    return response.json();
+}
+async function send(method, path, body) {
+    const token = localStorage.getItem("token");
+    const headers = {};
+    if (body)
+        headers["Content-Type"] = "application/json";
+    if (token)
+        headers["Authorization"] = `Bearer ${token}`;
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : undefined,
+    });
+    if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error ?? "Something went wrong");
+    }
+    return response;
+}
+export async function setLike(recipeId, liked) {
+    const response = await send(liked ? "POST" : "DELETE", `/recipes/${recipeId}/like`);
+    return (await response.json());
+}
+export async function setFavourite(recipeId, favourited) {
+    const response = await send(favourited ? "POST" : "DELETE", `/recipes/${recipeId}/favourite`);
+    return (await response.json());
+}
+export async function addComment(recipeId, body) {
+    const response = await send("POST", `/recipes/${recipeId}/comments`, {
+        body,
+    });
+    return (await response.json());
+}
+export async function deleteComment(commentId) {
+    await send("DELETE", `/comments/${commentId}`);
+}
+export async function createRecipe(recipe) {
+    const response = await send("POST", "/recipes", recipe);
+    return (await response.json());
 }
