@@ -9,8 +9,8 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -22,16 +22,44 @@ jobs:
     defaults:
       run:
         working-directory: server
+
+    # A temporary PostgreSQL just for this run. Thrown away afterwards.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: recipes_test
+        ports:
+          - 5432:5432
+        # Wait until the database is ready before the steps start.
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Point the app at the temporary database, not Neon.
+    # These are test-only values: the database only exists during the run.
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL }}
-      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/recipes_test
+      JWT_SECRET: ci-test-secret-only-used-in-github-actions
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
       - run: npx prisma generate
-      - run: npm test
+      - name: Create the tables
+        run: npx prisma migrate deploy
+      - name: Add the sample data
+        run: npx prisma db seed
+      - name: Run the tests
+        run: npm test
+      - name: Check the backend compiles
+        run: npm run build
