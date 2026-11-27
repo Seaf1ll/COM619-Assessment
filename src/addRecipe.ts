@@ -1,0 +1,152 @@
+import { createRecipe, getUser, type NewRecipe } from "./api.js";
+
+// Only signed in people can add recipes.
+if (!getUser()) {
+  window.location.href = "login.html";
+}
+
+const form = document.querySelector<HTMLFormElement>("#recipe-form")!;
+const ingredientRows = document.querySelector<HTMLElement>("#ingredient-rows")!;
+const stepRows = document.querySelector<HTMLElement>("#step-rows")!;
+const errorBox = document.querySelector<HTMLElement>("#form-error")!;
+const submitButton = form.querySelector<HTMLButtonElement>(
+  "button[type='submit']",
+)!;
+let busy = false;
+
+function input(
+  className: string,
+  placeholder: string,
+  type = "text",
+): HTMLInputElement {
+  const node = document.createElement("input");
+  node.className = className;
+  node.type = type;
+  node.placeholder = placeholder;
+  return node;
+}
+
+function removeButton(
+  row: HTMLElement,
+  container: HTMLElement,
+): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "row-remove";
+  button.textContent = "Remove";
+  button.addEventListener("click", () => {
+    // Always keep at least one row.
+    if (container.children.length > 1) row.remove();
+  });
+  return button;
+}
+
+function addIngredientRow(): void {
+  const row = document.createElement("div");
+  row.className = "ingredient-row";
+  const quantity = input("ing-quantity", "e.g., 500", "number");
+  quantity.min = "0";
+  quantity.step = "any";
+  row.append(
+    quantity,
+    input("ing-unit", "e.g., g"),
+    input("ing-name", "e.g., Long-grain rice"),
+    removeButton(row, ingredientRows),
+  );
+  ingredientRows.append(row);
+}
+
+function addStepRow(): void {
+  const row = document.createElement("div");
+  row.className = "step-row";
+  const text = document.createElement("textarea");
+  text.className = "step-text";
+  text.rows = 2;
+  text.placeholder = "Describe what to do in this step...";
+  row.append(text, removeButton(row, stepRows));
+  stepRows.append(row);
+}
+
+function collect(): NewRecipe {
+  const data = new FormData(form);
+
+  const ingredients = [
+    ...ingredientRows.querySelectorAll<HTMLElement>(".ingredient-row"),
+  ]
+    .map((row) => {
+      const quantityText = row
+        .querySelector<HTMLInputElement>(".ing-quantity")!
+        .value.trim();
+      const quantity = quantityText === "" ? null : Number(quantityText);
+      return {
+        name: row.querySelector<HTMLInputElement>(".ing-name")!.value.trim(),
+        quantity: quantity !== null && Number.isNaN(quantity) ? null : quantity,
+        unit: row.querySelector<HTMLInputElement>(".ing-unit")!.value.trim(),
+      };
+    })
+    .filter((item) => item.name);
+
+  const steps = [
+    ...stepRows.querySelectorAll<HTMLTextAreaElement>(".step-text"),
+  ]
+    .map((text) => text.value.trim())
+    .filter(Boolean);
+
+  return {
+    name: String(data.get("name") ?? "").trim(),
+    description: String(data.get("description") ?? "").trim(),
+    cuisine: String(data.get("cuisine") ?? "").trim(),
+    minutes: Number(data.get("minutes")),
+    isPublic: data.get("privacy") !== "private",
+    ingredients,
+    steps,
+  };
+}
+
+function check(recipe: NewRecipe): string | null {
+  if (!recipe.name) return "Give your recipe a title.";
+  if (!recipe.cuisine) return "Choose or type a cuisine.";
+  if (!Number.isInteger(recipe.minutes) || recipe.minutes < 1) {
+    return "Enter the total time as a whole number of minutes.";
+  }
+  if (recipe.ingredients.length === 0) return "Add at least one ingredient.";
+  if (recipe.steps.length === 0) return "Add at least one step.";
+  return null;
+}
+
+document
+  .querySelector("#add-ingredient")!
+  .addEventListener("click", addIngredientRow);
+document.querySelector("#add-step")!.addEventListener("click", addStepRow);
+
+// Start with a few empty rows.
+for (let i = 0; i < 3; i++) addIngredientRow();
+for (let i = 0; i < 2; i++) addStepRow();
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (busy) return;
+  errorBox.textContent = "";
+
+  const recipe = collect();
+  const problem = check(recipe);
+  if (problem) {
+    errorBox.textContent = problem;
+    return;
+  }
+
+  busy = true;
+  submitButton.disabled = true;
+  submitButton.textContent = "Publishing...";
+
+  try {
+    const created = await createRecipe(recipe);
+    window.location.href = `recipeDetails.html?id=${created.id}`;
+  } catch (error) {
+    errorBox.textContent =
+      error instanceof Error ? error.message : "Could not publish the recipe";
+    busy = false;
+    submitButton.disabled = false;
+    submitButton.textContent = "Publish Recipe";
+  }
+});

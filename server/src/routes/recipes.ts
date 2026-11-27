@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../lib/prisma";
 import { toRecipeSummary } from "../lib/recipeSummary";
 import { getViewerId } from "../lib/viewer";
+import { requireAuth } from "../middleware/requireAuth";
 
 const router = Router();
 
@@ -95,6 +96,72 @@ router.get("/:id", async (req, res) => {
     favourites: recipe._count.favourites,
     viewer: { isOwner: viewerId === recipe.userId, liked, favourited },
   });
+});
+
+// POST /api/recipes -> create a recipe for the signed in user
+router.post("/", requireAuth, async (req, res) => {
+  const userId = res.locals.userId as number;
+  const { name, description, cuisine, minutes, isPublic, ingredients, steps } =
+    req.body ?? {};
+
+  const cleanName = typeof name === "string" ? name.trim() : "";
+  const cleanCuisine = typeof cuisine === "string" ? cuisine.trim() : "";
+
+  const cleanIngredients = (Array.isArray(ingredients) ? ingredients : [])
+    .map((item: any) => ({
+      name: typeof item?.name === "string" ? item.name.trim() : "",
+      quantity:
+        typeof item?.quantity === "number" && Number.isFinite(item.quantity)
+          ? item.quantity
+          : null,
+      unit:
+        typeof item?.unit === "string" && item.unit.trim()
+          ? item.unit.trim().slice(0, 20)
+          : null,
+    }))
+    .filter((item) => item.name)
+    .map((item, index) => ({ ...item, position: index + 1 }));
+
+  const cleanSteps = (Array.isArray(steps) ? steps : [])
+    .map((step: any) => (typeof step === "string" ? step : step?.instruction))
+    .map((text: unknown) => (typeof text === "string" ? text.trim() : ""))
+    .filter((text) => text)
+    .map((instruction, index) => ({ instruction, stepNumber: index + 1 }));
+
+  const problems: string[] = [];
+  if (!cleanName || cleanName.length > 120)
+    problems.push("Give the recipe a title of up to 120 characters");
+  if (!cleanCuisine || cleanCuisine.length > 50)
+    problems.push("Choose a cuisine");
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+    problems.push("Time must be a whole number of minutes");
+  }
+  if (cleanIngredients.length === 0)
+    problems.push("Add at least one ingredient");
+  if (cleanSteps.length === 0) problems.push("Add at least one step");
+
+  if (problems.length > 0) {
+    res.status(400).json({ error: problems.join(". ") });
+    return;
+  }
+
+  const recipe = await prisma.recipe.create({
+    data: {
+      userId,
+      name: cleanName,
+      description:
+        typeof description === "string" && description.trim()
+          ? description.trim()
+          : null,
+      cuisine: cleanCuisine,
+      minutes,
+      isPublic: isPublic !== false,
+      ingredients: { create: cleanIngredients },
+      steps: { create: cleanSteps },
+    },
+  });
+
+  res.status(201).json({ id: recipe.id });
 });
 
 export default router;

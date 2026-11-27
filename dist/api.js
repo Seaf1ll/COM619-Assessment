@@ -94,3 +94,7 @@ export async function addComment(recipeId, body) {
 export async function deleteComment(commentId) {
     await send("DELETE", `/comments/${commentId}`);
 }
+export async function createRecipe(recipe) {
+    const response = await send("POST", "/recipes", recipe);
+    return (await response.json());
+}

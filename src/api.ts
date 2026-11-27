@@ -147,3 +147,18 @@ export async function addComment(recipeId: number, body: string) {
 export async function deleteComment(commentId: number): Promise<void> {
   await send("DELETE", `/comments/${commentId}`);
 }
+
+export interface NewRecipe {
+  name: string;
+  description: string;
+  cuisine: string;
+  minutes: number;
+  isPublic: boolean;
+  ingredients: { name: string; quantity: number | null; unit: string }[];
+  steps: string[];
+}
+
+export async function createRecipe(recipe: NewRecipe): Promise<{ id: number }> {
+  const response = await send("POST", "/recipes", recipe);
+  return (await response.json()) as { id: number };
+}
