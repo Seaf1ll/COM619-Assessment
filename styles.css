@@ -896,3 +896,52 @@ button.icon {
     grid-template-columns: 70px 70px 1fr auto;
   }
 }
+
+/* ---------- Dark mode fixes for forms and cards ---------- */
+:root {
+  --surface: #fff;
+}
+:root[data-theme="dark"] {
+  --surface: #1e293b;
+}
+
+.add-card,
+.auth-card,
+.social {
+  background: var(--surface);
+}
+
+.add-card input:not([type="radio"]),
+.add-card textarea,
+.auth-card form input,
+.comment-box textarea {
+  background: var(--surface);
+  color: inherit;
+}
+
+.add-card input::placeholder,
+.add-card textarea::placeholder,
+.auth-card form input::placeholder,
+.comment-box textarea::placeholder {
+  color: var(--muted);
+}
+
+.ingredient-head,
+.ingredient-row {
+  grid-template-columns: 90px 80px 1fr 60px;
+}
+.ingredient-head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+@media (max-width: 800px) {
+  .ingredient-head,
+  .ingredient-row {
+    grid-template-columns: 70px 70px 1fr 60px;
+  }
+}
