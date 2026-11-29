@@ -162,3 +162,50 @@ export async function createRecipe(recipe: NewRecipe): Promise<{ id: number }> {
   const response = await send("POST", "/recipes", recipe);
   return (await response.json()) as { id: number };
 }
+
+export interface RecipeSummary {
+  id: number;
+  cuisine: string;
+  name: string;
+  photo: string;
+  minutes: number;
+  likes: number;
+  isPublic?: boolean;
+}
+
+export interface Profile {
+  id: number;
+  displayName: string;
+  email: string;
+  bio: string | null;
+  avatarUrl: string | null;
+  createdAt: string;
+  stats: { recipes: number; likes: number; saved: number };
+}
+
+export async function getProfile(): Promise<Profile> {
+  return (await send("GET", "/users/me/profile")).json();
+}
+
+export async function getMyRecipes(): Promise<RecipeSummary[]> {
+  return (await send("GET", "/users/me/recipes")).json();
+}
+
+export async function getSavedRecipes(): Promise<RecipeSummary[]> {
+  return (await send("GET", "/users/me/favourites")).json();
+}
+
+export async function updateProfile(displayName: string, bio: string) {
+  const response = await send("PUT", "/users/me", { displayName, bio });
+  return (await response.json()) as { displayName: string; bio: string | null };
+}
+
+export async function deleteRecipe(id: number): Promise<void> {
+  await send("DELETE", `/recipes/${id}`);
+}
+
+export function updateStoredUser(changes: Partial<AuthUser>): void {
+  const user = getUser();
+  if (user)
+    localStorage.setItem("user", JSON.stringify({ ...user, ...changes }));
+}

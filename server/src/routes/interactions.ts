@@ -152,4 +152,25 @@ router.delete("/comments/:commentId", requireAuth, async (req, res) => {
   res.status(204).end();
 });
 
+// DELETE /api/recipes/:id (your own recipe only)
+router.delete("/recipes/:id", requireAuth, async (req, res) => {
+  const recipeId = Number(req.params.id);
+  const userId = res.locals.userId as number;
+  const recipe = Number.isInteger(recipeId)
+    ? await prisma.recipe.findUnique({ where: { id: recipeId } })
+    : null;
+
+  if (!recipe) {
+    res.status(404).json({ error: "Recipe not found" });
+    return;
+  }
+  if (recipe.userId !== userId) {
+    res.status(403).json({ error: "You can only delete your own recipes" });
+    return;
+  }
+
+  await prisma.recipe.delete({ where: { id: recipeId } });
+  res.status(204).end();
+});
+
 export default router;

@@ -4,6 +4,7 @@ import recipesRouter from "./routes/recipes";
 import authRouter from "./routes/auth";
 import usersRouter from "./routes/users";
 import interactionsRouter from "./routes/interactions";
+import profileRouter from "./routes/profile";
 
 const app = express();
 
@@ -19,5 +20,6 @@ app.use("/api/recipes", recipesRouter);
 app.use("/api/auth", authRouter);
 app.use("/api/users", usersRouter);
 app.use("/api", interactionsRouter);
+app.use("/api/users", profileRouter);
 
 export default app;
