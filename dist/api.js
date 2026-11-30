@@ -98,3 +98,24 @@ export async function createRecipe(recipe) {
     const response = await send("POST", "/recipes", recipe);
     return (await response.json());
 }
+export async function getProfile() {
+    return (await send("GET", "/users/me/profile")).json();
+}
+export async function getMyRecipes() {
+    return (await send("GET", "/users/me/recipes")).json();
+}
+export async function getSavedRecipes() {
+    return (await send("GET", "/users/me/favourites")).json();
+}
+export async function updateProfile(displayName, bio) {
+    const response = await send("PUT", "/users/me", { displayName, bio });
+    return (await response.json());
+}
+export async function deleteRecipe(id) {
+    await send("DELETE", `/recipes/${id}`);
+}
+export function updateStoredUser(changes) {
+    const user = getUser();
+    if (user)
+        localStorage.setItem("user", JSON.stringify({ ...user, ...changes }));
+}

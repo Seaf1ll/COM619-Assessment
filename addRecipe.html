@@ -98,9 +98,26 @@
           <section class="add-card">
             <h2>Ingredients</h2>
             <p class="add-hint">
-              List everything you’ll need, including quantities and units.
+              Add one ingredient per row. Example: Amount 500, Unit g,
+              Ingredient Long-grain rice. For things you count, like eggs, leave
+              Unit empty.
             </p>
+            <div class="ingredient-head" aria-hidden="true">
+              <span>Amount</span><span>Unit</span><span>Ingredient</span
+              ><span></span>
+            </div>
             <div id="ingredient-rows"></div>
+            <datalist id="units">
+              <option value="g"></option>
+              <option value="kg"></option>
+              <option value="ml"></option>
+              <option value="l"></option>
+              <option value="tsp"></option>
+              <option value="tbsp"></option>
+              <option value="cup"></option>
+              <option value="clove"></option>
+              <option value="pinch"></option>
+            </datalist>
             <button type="button" id="add-ingredient" class="add-more">
               + Add Another Ingredient
             </button>

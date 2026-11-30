@@ -1,0 +1,138 @@
+.profile-page {
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+.profile-message {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.profile-banner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  margin-bottom: 24px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  object-fit: cover;
+}
+.profile-text {
+  flex: 1;
+}
+.profile-text h1 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+.profile-bio {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.profile-stats {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.profile-edit {
+  width: 100%;
+}
+.profile-edit label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.profile-edit input,
+.profile-edit textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.profile-edit-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+.profile-error {
+  min-height: 18px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.profile-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.profile-tab {
+  padding: 10px 0;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.profile-tab.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  font-weight: 600;
+}
+.profile-add {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--blue);
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+.card-actions {
+  position: relative;
+  z-index: 2;
+  margin-top: 12px;
+}
+.card-action {
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.card-action.danger {
+  color: #dc2626;
+}
+
+@media (max-width: 800px) {
+  .profile-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

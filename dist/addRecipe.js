@@ -31,10 +31,16 @@ function removeButton(row, container) {
 function addIngredientRow() {
     const row = document.createElement("div");
     row.className = "ingredient-row";
-    const quantity = input("ing-quantity", "e.g., 500", "number");
+    const quantity = input("ing-quantity", "500", "number");
     quantity.min = "0";
     quantity.step = "any";
-    row.append(quantity, input("ing-unit", "e.g., g"), input("ing-name", "e.g., Long-grain rice"), removeButton(row, ingredientRows));
+    quantity.setAttribute("aria-label", "Amount");
+    const unit = input("ing-unit", "g");
+    unit.setAttribute("list", "units");
+    unit.setAttribute("aria-label", "Unit");
+    const name = input("ing-name", "Long-grain rice");
+    name.setAttribute("aria-label", "Ingredient");
+    row.append(quantity, unit, name, removeButton(row, ingredientRows));
     ingredientRows.append(row);
 }
 function addStepRow() {
