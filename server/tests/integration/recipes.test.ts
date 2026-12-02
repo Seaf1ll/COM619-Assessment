@@ -33,7 +33,7 @@ describe("GET /api/recipes", () => {
     const response = await request(app).get("/api/recipes");
 
     expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(11);
+    expect(response.body).toHaveLength(15);
   });
 
   it("returns each recipe in the shape the frontend expects", async () => {
