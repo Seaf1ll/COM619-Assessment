@@ -11,13 +11,14 @@ let token = "";
 let userId = 0;
 let publicId = 0;
 let privateId = 0;
+let cuisineId = 0;
 
 const as = (value: string) => ({ Authorization: `Bearer ${value}` });
 
 const valid = {
   name: "Test add recipe",
   description: "A test recipe",
-  cuisine: "Test",
+  cuisineId: 0,
   minutes: 30,
   isPublic: true,
   ingredients: [
@@ -36,6 +37,11 @@ beforeAll(async () => {
     .send({ fullName: "Add Test", email, password });
   token = res.body.token;
   userId = res.body.user.id;
+  const cuisine = await prisma.category.findFirstOrThrow({
+    where: { type: "cuisine" },
+  });
+  cuisineId = cuisine.id;
+  valid.cuisineId = cuisine.id;
 });
 
 // Deleting the user also deletes the recipes the tests made.
@@ -164,7 +170,7 @@ describe("POST /api/recipes", () => {
   });
 
   it("rejects a missing cuisine", async () => {
-    const res = await create({ ...valid, cuisine: "  " });
+    const res = await create({ ...valid, cuisineId: 0 });
 
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/cuisine/i);
@@ -189,5 +195,15 @@ describe("POST /api/recipes", () => {
       const res = await create({ ...valid, minutes });
       expect(res.status).toBe(400);
     }
+  });
+
+  it("rejects an id that is not a cuisine", async () => {
+    const meal = await prisma.category.findFirstOrThrow({
+      where: { type: "meal" },
+    });
+    const res = await create({ ...valid, cuisineId: meal.id });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/cuisine/i);
   });
 });

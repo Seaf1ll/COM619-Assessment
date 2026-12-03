@@ -6,16 +6,35 @@ import { requireAuth } from "../middleware/requireAuth";
 
 const router = Router();
 
-// GET /api/recipes            -> all public recipes
-// GET /api/recipes?category=X -> only that cuisine
+// GET /api/recipes                              -> all public recipes
+// GET /api/recipes?category=Nigerian            -> one cuisine (old way, still works)
+// GET /api/recipes?type=meal&name=Lunch         -> one category
 router.get("/", async (req, res) => {
   const category =
     typeof req.query.category === "string" ? req.query.category : undefined;
+  const type = typeof req.query.type === "string" ? req.query.type : undefined;
+  const name = typeof req.query.name === "string" ? req.query.name : undefined;
+
+  const validTypes = ["cuisine", "meal", "foodType", "preference"] as const;
+  const filterByCategory =
+    type !== undefined &&
+    name !== undefined &&
+    (validTypes as readonly string[]).includes(type);
 
   const rows = await prisma.recipe.findMany({
-    where: category
-      ? { isPublic: true, cuisine: category }
-      : { isPublic: true },
+    where: {
+      isPublic: true,
+      ...(category ? { cuisine: category } : {}),
+      ...(filterByCategory
+        ? {
+            categories: {
+              some: {
+                category: { type: type as (typeof validTypes)[number], name },
+              },
+            },
+          }
+        : {}),
+    },
     include: {
       photos: { where: { isThumbnail: true }, take: 1 },
       _count: { select: { likes: true } },
@@ -44,6 +63,7 @@ router.get("/:id", async (req, res) => {
       steps: { orderBy: { stepNumber: "asc" } },
       photos: { orderBy: { position: "asc" } },
       comments: { orderBy: { createdAt: "desc" }, include: { user: person } },
+      categories: { include: { category: true } },
       _count: { select: { likes: true, favourites: true } },
     },
   });
@@ -86,6 +106,11 @@ router.get("/:id", async (req, res) => {
       stepNumber: s.stepNumber,
       instruction: s.instruction,
     })),
+    categories: recipe.categories.map((c) => ({
+      id: c.category.id,
+      name: c.category.name,
+      type: c.category.type,
+    })),
     comments: recipe.comments.map((c) => ({
       id: c.id,
       body: c.body,
@@ -101,11 +126,18 @@ router.get("/:id", async (req, res) => {
 // POST /api/recipes -> create a recipe for the signed in user
 router.post("/", requireAuth, async (req, res) => {
   const userId = res.locals.userId as number;
-  const { name, description, cuisine, minutes, isPublic, ingredients, steps } =
-    req.body ?? {};
+  const {
+    name,
+    description,
+    cuisineId,
+    minutes,
+    isPublic,
+    ingredients,
+    steps,
+    categoryIds,
+  } = req.body ?? {};
 
   const cleanName = typeof name === "string" ? name.trim() : "";
-  const cleanCuisine = typeof cuisine === "string" ? cuisine.trim() : "";
 
   const cleanIngredients = (Array.isArray(ingredients) ? ingredients : [])
     .map((item: any) => ({
@@ -128,11 +160,27 @@ router.post("/", requireAuth, async (req, res) => {
     .filter((text) => text)
     .map((instruction, index) => ({ instruction, stepNumber: index + 1 }));
 
+  // Only ids that really exist in the Category table are used.
+  const pickedIds: number[] = [
+    cuisineId,
+    ...(Array.isArray(categoryIds) ? categoryIds : []),
+  ].filter((id: unknown): id is number => Number.isInteger(id));
+  const found = pickedIds.length
+    ? await prisma.category.findMany({ where: { id: { in: pickedIds } } })
+    : [];
+  const cuisine = found.find((c) => c.id === cuisineId && c.type === "cuisine");
+  const others = found.filter((c) => c.type !== "cuisine");
+
   const problems: string[] = [];
+  if (categoryIds !== undefined && !Array.isArray(categoryIds)) {
+    problems.push("Categories must be a list");
+  }
+  if (pickedIds.some((id) => !found.some((c) => c.id === id))) {
+    problems.push("One of the categories does not exist");
+  }
   if (!cleanName || cleanName.length > 120)
     problems.push("Give the recipe a title of up to 120 characters");
-  if (!cleanCuisine || cleanCuisine.length > 50)
-    problems.push("Choose a cuisine");
+  if (!cuisine) problems.push("Choose a cuisine");
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
     problems.push("Time must be a whole number of minutes");
   }
@@ -140,7 +188,7 @@ router.post("/", requireAuth, async (req, res) => {
     problems.push("Add at least one ingredient");
   if (cleanSteps.length === 0) problems.push("Add at least one step");
 
-  if (problems.length > 0) {
+  if (problems.length > 0 || !cuisine) {
     res.status(400).json({ error: problems.join(". ") });
     return;
   }
@@ -153,11 +201,14 @@ router.post("/", requireAuth, async (req, res) => {
         typeof description === "string" && description.trim()
           ? description.trim()
           : null,
-      cuisine: cleanCuisine,
+      cuisine: cuisine.name,
       minutes,
       isPublic: isPublic !== false,
       ingredients: { create: cleanIngredients },
       steps: { create: cleanSteps },
+      categories: {
+        create: [cuisine, ...others].map((c) => ({ categoryId: c.id })),
+      },
     },
   });
 
