@@ -29,12 +29,13 @@ afterAll(async () => {
 });
 
 describe("GET /api/recipes", () => {
-  it("returns the public recipes", async () => {
-    const response = await request(app).get("/api/recipes");
+  it("returns every public recipe", async () => {
+  const response = await request(app).get("/api/recipes");
+  const publicCount = await prisma.recipe.count({ where: { isPublic: true } });
 
-    expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(11);
-  });
+  expect(response.status).toBe(200);
+  expect(response.body).toHaveLength(publicCount);
+});
 
   it("returns each recipe in the shape the frontend expects", async () => {
     const response = await request(app).get("/api/recipes");
