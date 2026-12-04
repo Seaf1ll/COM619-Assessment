@@ -1,4 +1,9 @@
-export const API_BASE_URL = "http://localhost:3000/api";
+// On your laptop the site talks to your own server. On the live site it talks to the hosted one.
+const LIVE_API_URL = "https://REPLACE-ME.onrender.com/api";
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+export const API_BASE_URL = isLocal
+    ? "http://localhost:3000/api"
+    : LIVE_API_URL;
 async function postAuth(path, body) {
     const response = await fetch(`${API_BASE_URL}${path}`, {
         method: "POST",
@@ -118,4 +123,16 @@ export function updateStoredUser(changes) {
     const user = getUser();
     if (user)
         localStorage.setItem("user", JSON.stringify({ ...user, ...changes }));
+}
+export async function getCategoryTiles() {
+    const response = await fetch(`${API_BASE_URL}/categories`);
+    if (!response.ok)
+        throw new Error("Could not load the categories");
+    return (await response.json());
+}
+export async function getCategoryOptions() {
+    const response = await fetch(`${API_BASE_URL}/categories/options`);
+    if (!response.ok)
+        throw new Error("Could not load the category options");
+    return (await response.json());
 }

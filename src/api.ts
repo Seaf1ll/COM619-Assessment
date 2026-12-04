@@ -1,4 +1,10 @@
-export const API_BASE_URL = "http://localhost:3000/api";
+// On your laptop the site talks to your own server. On the live site it talks to the hosted one.
+const LIVE_API_URL = "https://REPLACE-ME.onrender.com/api";
+const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+export const API_BASE_URL = isLocal
+  ? "http://localhost:3000/api"
+  : LIVE_API_URL;
 
 export interface AuthUser {
   id: number;
@@ -151,7 +157,8 @@ export async function deleteComment(commentId: number): Promise<void> {
 export interface NewRecipe {
   name: string;
   description: string;
-  cuisine: string;
+  cuisineId: number;
+  categoryIds: number[];
   minutes: number;
   isPublic: boolean;
   ingredients: { name: string; quantity: number | null; unit: string }[];
@@ -208,4 +215,34 @@ export function updateStoredUser(changes: Partial<AuthUser>): void {
   const user = getUser();
   if (user)
     localStorage.setItem("user", JSON.stringify({ ...user, ...changes }));
+}
+
+// ----- Categories -----
+
+export type CategoryType = "cuisine" | "meal" | "foodType" | "preference";
+
+// For the categories page: only categories that have a public recipe.
+export interface CategoryTile {
+  name: string;
+  photo: string;
+}
+export type CategoryTiles = Record<CategoryType, CategoryTile[]>;
+
+// For the add recipe form: every category with its id.
+export interface CategoryOption {
+  id: number;
+  name: string;
+}
+export type CategoryOptions = Record<CategoryType, CategoryOption[]>;
+
+export async function getCategoryTiles(): Promise<CategoryTiles> {
+  const response = await fetch(`${API_BASE_URL}/categories`);
+  if (!response.ok) throw new Error("Could not load the categories");
+  return (await response.json()) as CategoryTiles;
+}
+
+export async function getCategoryOptions(): Promise<CategoryOptions> {
+  const response = await fetch(`${API_BASE_URL}/categories/options`);
+  if (!response.ok) throw new Error("Could not load the category options");
+  return (await response.json()) as CategoryOptions;
 }

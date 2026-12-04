@@ -69,9 +69,12 @@ function recipeCard(recipe: Recipe): HTMLElement {
   return card;
 }
 
-const category =
-  new URLSearchParams(location.search).get("category") ?? undefined;
-getRecipes(category).then((recipes) => {
+const query = new URLSearchParams(location.search);
+getRecipes({
+  category: query.get("category") ?? undefined,
+  type: query.get("type") ?? undefined,
+  name: query.get("name") ?? undefined,
+}).then((recipes) => {
   renderCuisines(recipes);
 
   const grid = document.querySelector("#recipes");

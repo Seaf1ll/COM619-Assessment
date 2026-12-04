@@ -1,0 +1,191 @@
+.categories-hero {
+  padding: 48px 0;
+  background: var(--soft);
+  text-align: center;
+}
+.categories-hero h1 {
+  font-size: 36px;
+  margin-bottom: 8px;
+}
+.categories-hero p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.category-block {
+  padding: 32px 0 8px;
+}
+.category-block h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+.category-text {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.category-row-wrap {
+  position: relative;
+}
+.category-row {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.category-row::-webkit-scrollbar {
+  display: none;
+}
+.category-tile {
+  flex: 0 0 calc((100% - 32px) / 3);
+  scroll-snap-align: start;
+  display: block;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.category-tile img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+.category-tile:hover span {
+  color: var(--blue);
+}
+.category-next {
+  position: absolute;
+  right: -14px;
+  top: 28%;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface, #fff);
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.category-message {
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 800px) {
+  .category-tile {
+    flex-basis: 70%;
+  }
+}
+
+/* Each group (Cuisines, Meals, Food types, Preferences) is a section with a heading. */
+.category-section {
+  margin: 2.5rem 0;
+}
+.category-section h2 {
+  margin: 0 0 1.25rem;
+}
+
+/* One row per section. The extra cards sit off to the side and the arrows slide them in. */
+.category-section .category-grid {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  padding: 0.25rem 0;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none; /* hides the scrollbar in Firefox */
+}
+/* Hides the scrollbar in Chrome, Edge and Safari. */
+.category-section .category-grid::-webkit-scrollbar {
+  display: none;
+}
+
+/* The row is the frame the arrows are placed in. */
+.category-row {
+  position: relative;
+}
+
+.scroll-button {
+  position: absolute;
+  top: 90px; /* about the middle of the pictures */
+  transform: translateY(-50%);
+  z-index: 2;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.scroll-button:hover,
+.scroll-button:focus-visible {
+  background: rgba(0, 0, 0, 0.85);
+}
+/* Without this line, display: grid would override the hidden attribute. */
+.scroll-button[hidden] {
+  display: none;
+}
+.scroll-previous {
+  left: 6px;
+}
+.scroll-next {
+  right: 6px;
+}
+
+/* One card: picture on top, name underneath. */
+.category-card {
+  flex: 0 0 240px; /* every card stays 240px wide and never shrinks */
+  scroll-snap-align: start; /* when you scroll, cards settle neatly at the left edge */
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 14px;
+  overflow: hidden;
+  background: rgba(128, 128, 128, 0.08);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.category-card:hover,
+.category-card:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* Every picture gets the same shape, so the cards line up. object-fit crops instead of stretching. */
+.category-card img,
+.category-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+/* Used when a category has no photo yet: a block with its first letter. */
+.category-photo {
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  background: rgba(128, 128, 128, 0.2);
+}
+
+.category-name {
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+  text-align: center;
+}

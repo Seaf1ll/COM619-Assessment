@@ -945,3 +945,35 @@ button.icon {
     grid-template-columns: 70px 70px 1fr 60px;
   }
 }
+
+.add-card select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.category-group {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.category-group legend {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.add-card label.category-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 14px 4px 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+.add-card input[type="checkbox"] {
+  width: auto;
+}

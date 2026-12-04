@@ -60,6 +60,8 @@ jobs:
         run: npx prisma migrate deploy
       - name: Add the sample data
         run: npx prisma db seed
+      - name: Add the categories
+        run: npx tsx prisma/seedCategories.ts
       - name: Run the tests
         run: npm test
       - name: Check the backend compiles

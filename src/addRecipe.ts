@@ -1,4 +1,9 @@
-import { createRecipe, getUser, type NewRecipe } from "./api.js";
+import {
+  createRecipe,
+  getCategoryOptions,
+  getUser,
+  type NewRecipe,
+} from "./api.js";
 
 // Only signed in people can add recipes.
 if (!getUser()) {
@@ -8,11 +13,18 @@ if (!getUser()) {
 const form = document.querySelector<HTMLFormElement>("#recipe-form")!;
 const ingredientRows = document.querySelector<HTMLElement>("#ingredient-rows")!;
 const stepRows = document.querySelector<HTMLElement>("#step-rows")!;
+const categoryBox = document.querySelector<HTMLElement>("#category-options")!;
 const errorBox = document.querySelector<HTMLElement>("#form-error")!;
 const submitButton = form.querySelector<HTMLButtonElement>(
   "button[type='submit']",
 )!;
 let busy = false;
+
+const categoryTitles = {
+  meal: "Meal",
+  foodType: "Food type",
+  preference: "Preference",
+} as const;
 
 function input(
   className: string,
@@ -44,6 +56,7 @@ function removeButton(
 function addIngredientRow(): void {
   const row = document.createElement("div");
   row.className = "ingredient-row";
+
   const quantity = input("ing-quantity", "500", "number");
   quantity.min = "0";
   quantity.step = "any";
@@ -71,6 +84,43 @@ function addStepRow(): void {
   stepRows.append(row);
 }
 
+async function loadCategoryOptions(): Promise<void> {
+  try {
+    const options = await getCategoryOptions();
+
+    const select = document.querySelector<HTMLSelectElement>("#cuisine")!;
+    for (const option of options.cuisine) {
+      const item = document.createElement("option");
+      item.value = String(option.id);
+      item.textContent = option.name;
+      select.append(item);
+    }
+
+    for (const key of ["meal", "foodType", "preference"] as const) {
+      const group = document.createElement("fieldset");
+      group.className = "category-group";
+      const legend = document.createElement("legend");
+      legend.textContent = categoryTitles[key];
+      group.append(legend);
+
+      for (const option of options[key]) {
+        const label = document.createElement("label");
+        label.className = "category-check";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.name = "category";
+        box.value = String(option.id);
+        label.append(box, ` ${option.name}`);
+        group.append(label);
+      }
+      categoryBox.append(group);
+    }
+  } catch {
+    categoryBox.textContent =
+      "Categories could not be loaded. Please refresh the page.";
+  }
+}
+
 function collect(): NewRecipe {
   const data = new FormData(form);
 
@@ -96,20 +146,28 @@ function collect(): NewRecipe {
     .map((text) => text.value.trim())
     .filter(Boolean);
 
+  const categoryIds = [
+    ...form.querySelectorAll<HTMLInputElement>(
+      "input[name='category']:checked",
+    ),
+  ].map((box) => Number(box.value));
+
   return {
     name: String(data.get("name") ?? "").trim(),
     description: String(data.get("description") ?? "").trim(),
-    cuisine: String(data.get("cuisine") ?? "").trim(),
+    cuisineId: Number(data.get("cuisine")),
     minutes: Number(data.get("minutes")),
     isPublic: data.get("privacy") !== "private",
     ingredients,
     steps,
+    categoryIds,
   };
 }
 
 function check(recipe: NewRecipe): string | null {
   if (!recipe.name) return "Give your recipe a title.";
-  if (!recipe.cuisine) return "Choose or type a cuisine.";
+  if (!Number.isInteger(recipe.cuisineId) || recipe.cuisineId < 1)
+    return "Choose a cuisine.";
   if (!Number.isInteger(recipe.minutes) || recipe.minutes < 1) {
     return "Enter the total time as a whole number of minutes.";
   }
@@ -126,6 +184,7 @@ document.querySelector("#add-step")!.addEventListener("click", addStepRow);
 // Start with a few empty rows.
 for (let i = 0; i < 3; i++) addIngredientRow();
 for (let i = 0; i < 2; i++) addStepRow();
+void loadCategoryOptions();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();

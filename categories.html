@@ -3,25 +3,31 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Home | Global Cuisine</title>
-    <script>document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";</script>
+    <title>Food Categories | Global Cuisine</title>
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") === "dark" ? "dark" : "light";
+    </script>
     <link rel="stylesheet" href="styles.css" />
-    <script type="module" src="dist/main.js"></script>
+    <link rel="stylesheet" href="css/categories.css" />
     <script type="module" src="dist/layout.js"></script>
+    <script type="module" src="dist/categories.js"></script>
   </head>
-
   <body>
     <a class="skip" href="#main">Skip to content</a>
-
     <header id="site-header"></header>
 
     <main id="main">
-      <section class="page-heading">
-        <h1>Food Categories</h1>
-        <p>Choose a cuisine to explore its recipes.</p>
+      <section class="categories-hero">
+        <div class="container">
+          <h1>Food Categories</h1>
+          <p>
+            Discover recipes from different cuisines, meals, food types and
+            preferences.
+          </p>
+        </div>
       </section>
-
-      <div class="container section category-grid" id="categories"></div>
+      <div class="container" id="category-groups"></div>
     </main>
 
     <footer id="site-footer"></footer>
