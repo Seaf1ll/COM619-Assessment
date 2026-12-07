@@ -10,9 +10,8 @@ import categoriesRouter from "./routes/categories";
 const app = express();
 
 // Only these websites may call the API from a browser.
-const allowedOrigins = [
-  "http://localhost:5500",
-  "http://127.0.0.1:5500",
+const allowedOrigins: (string | RegExp)[] = [
+  /^http:\/\/(localhost|127\.0\.0\.1):\d+$/,
   ...(process.env.FRONTEND_ORIGIN?.split(",") ?? []),
 ];
 

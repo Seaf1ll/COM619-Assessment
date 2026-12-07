@@ -20,7 +20,7 @@ async function main() {
 
   const user = await prisma.user.create({
     data: {
-      email: "demo@example.com",
+      email: "",
       passwordHash: "placeholder-until-login-is-built",
       displayName: "Demo Cook",
     },
