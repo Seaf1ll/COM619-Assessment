@@ -135,6 +135,7 @@ router.post("/", requireAuth, async (req, res) => {
     ingredients,
     steps,
     categoryIds,
+    photoUrl,
   } = req.body ?? {};
 
   const cleanName = typeof name === "string" ? name.trim() : "";
@@ -172,6 +173,19 @@ router.post("/", requireAuth, async (req, res) => {
   const others = found.filter((c) => c.type !== "cuisine");
 
   const problems: string[] = [];
+  // The photo must be one this user uploaded through /api/photos.
+  let cleanPhotoUrl: string | null = null;
+  if (typeof photoUrl === "string" && photoUrl) {
+    const match = /^\/api\/photos\/(\d+)$/.exec(photoUrl);
+    const upload = match
+      ? await prisma.upload.findFirst({
+          where: { id: Number(match[1]), userId },
+          select: { id: true },
+        })
+      : null;
+    if (upload) cleanPhotoUrl = photoUrl;
+    else problems.push("That photo was not uploaded by you");
+  }
   if (categoryIds !== undefined && !Array.isArray(categoryIds)) {
     problems.push("Categories must be a list");
   }
@@ -206,6 +220,9 @@ router.post("/", requireAuth, async (req, res) => {
       isPublic: isPublic !== false,
       ingredients: { create: cleanIngredients },
       steps: { create: cleanSteps },
+      photos: cleanPhotoUrl
+        ? { create: { url: cleanPhotoUrl, isThumbnail: true } }
+        : undefined,
       categories: {
         create: [cuisine, ...others].map((c) => ({ categoryId: c.id })),
       },

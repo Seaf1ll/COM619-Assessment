@@ -163,11 +163,38 @@ export interface NewRecipe {
   isPublic: boolean;
   ingredients: { name: string; quantity: number | null; unit: string }[];
   steps: string[];
+  photoUrl?: string;
 }
 
 export async function createRecipe(recipe: NewRecipe): Promise<{ id: number }> {
   const response = await send("POST", "/recipes", recipe);
   return (await response.json()) as { id: number };
+}
+
+// Sends the chosen image file to the server and returns the address it was saved at.
+export async function uploadPhoto(file: File): Promise<string> {
+  const token = localStorage.getItem("token");
+  const response = await fetch(`${API_BASE_URL}/photos`, {
+    method: "POST",
+    headers: {
+      "Content-Type": file.type,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: file,
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error ?? "Could not upload the photo");
+  }
+  const data = (await response.json()) as { url: string };
+  return data.url;
+}
+
+// Uploaded photos are saved as "/api/photos/12". This puts the server address in
+// front, so it works on localhost and on the live site. Old links are left alone.
+export function photoSrc(url: string): string {
+  if (url.startsWith("/api/")) return API_BASE_URL.replace(/\/api$/, "") + url;
+  return url;
 }
 
 export interface RecipeSummary {
@@ -202,9 +229,21 @@ export async function getSavedRecipes(): Promise<RecipeSummary[]> {
   return (await send("GET", "/users/me/favourites")).json();
 }
 
-export async function updateProfile(displayName: string, bio: string) {
-  const response = await send("PUT", "/users/me", { displayName, bio });
-  return (await response.json()) as { displayName: string; bio: string | null };
+export async function updateProfile(
+  displayName: string,
+  bio: string,
+  avatarUrl?: string,
+) {
+  const response = await send("PUT", "/users/me", {
+    displayName,
+    bio,
+    avatarUrl,
+  });
+  return (await response.json()) as {
+    displayName: string;
+    bio: string | null;
+    avatarUrl: string | null;
+  };
 }
 
 export async function deleteRecipe(id: number): Promise<void> {

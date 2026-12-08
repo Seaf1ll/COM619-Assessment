@@ -1,3 +1,4 @@
+import { photoSrc } from "./api.js";
 import { addComment, deleteComment, getRecipe, getUser, setFavourite, setLike, } from "./api.js";
 const root = document.querySelector("#recipe-root");
 function el(tag, className, text) {
@@ -30,7 +31,7 @@ function render(recipe) {
     const photo = recipe.photos.find((p) => p.isThumbnail) ?? recipe.photos[0];
     if (photo) {
         const img = el("img", "recipe-photo");
-        img.src = photo.url;
+        img.src = photoSrc(photo.url);
         img.alt = recipe.name;
         top.append(img);
     }

@@ -30,20 +30,27 @@ afterAll(async () => {
 
 describe("GET /api/recipes", () => {
   it("returns every public recipe", async () => {
-  const response = await request(app).get("/api/recipes");
-  const publicCount = await prisma.recipe.count({ where: { isPublic: true } });
+    const response = await request(app).get("/api/recipes");
+    const publicCount = await prisma.recipe.count({
+      where: { isPublic: true },
+    });
 
-  expect(response.status).toBe(200);
-  expect(response.body).toHaveLength(publicCount);
-});
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(publicCount);
+  });
 
   it("returns each recipe in the shape the frontend expects", async () => {
     const response = await request(app).get("/api/recipes");
 
     for (const recipe of response.body) {
-      expect(Object.keys(recipe).sort()).toEqual(
-        ["cuisine", "id", "likes", "minutes", "name", "photo"],
-      );
+      expect(Object.keys(recipe).sort()).toEqual([
+        "cuisine",
+        "id",
+        "likes",
+        "minutes",
+        "name",
+        "photo",
+      ]);
       expect(typeof recipe.id).toBe("number");
       expect(typeof recipe.likes).toBe("number");
     }
@@ -51,9 +58,13 @@ describe("GET /api/recipes", () => {
 
   it("filters by cuisine", async () => {
     const response = await request(app).get("/api/recipes?category=Indian");
+    const indianCount = await prisma.recipe.count({
+      where: { cuisine: "Indian", isPublic: true },
+    });
 
     expect(response.status).toBe(200);
-    expect(response.body).toHaveLength(2);
+    expect(indianCount).toBeGreaterThan(0);
+    expect(response.body).toHaveLength(indianCount);
     for (const recipe of response.body) {
       expect(recipe.cuisine).toBe("Indian");
     }

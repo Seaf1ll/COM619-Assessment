@@ -977,3 +977,14 @@ button.icon {
 .add-card input[type="checkbox"] {
   width: auto;
 }
+
+.photo-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  margin-top: 0.75rem;
+  border-radius: 8px;
+}
+.photo-preview[hidden] {
+  display: none;
+}

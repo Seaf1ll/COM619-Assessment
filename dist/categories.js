@@ -1,4 +1,5 @@
 import { getCategoryTiles } from "./api.js";
+import { photoSrc } from "./api.js";
 const container = document.querySelector("#category-groups");
 const groups = [
     { type: "cuisine", title: "Cuisines" },
@@ -62,7 +63,7 @@ async function showCategories() {
                 link.href = `recipes.html?type=${type}&name=${encodeURIComponent(tile.name)}`;
                 if (tile.photo) {
                     const image = document.createElement("img");
-                    image.src = tile.photo;
+                    image.src = photoSrc(tile.photo);
                     image.alt = "";
                     link.append(image);
                 }

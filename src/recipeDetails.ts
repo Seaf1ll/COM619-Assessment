@@ -1,3 +1,5 @@
+import { photoSrc } from "./api.js";
+
 import {
   addComment,
   deleteComment,
@@ -46,7 +48,7 @@ function render(recipe: RecipeDetail): void {
   const photo = recipe.photos.find((p) => p.isThumbnail) ?? recipe.photos[0];
   if (photo) {
     const img = el("img", "recipe-photo");
-    img.src = photo.url;
+    img.src = photoSrc(photo.url);
     img.alt = recipe.name;
     top.append(img);
   }

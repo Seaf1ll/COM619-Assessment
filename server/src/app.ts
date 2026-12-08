@@ -6,6 +6,7 @@ import usersRouter from "./routes/users";
 import interactionsRouter from "./routes/interactions";
 import profileRouter from "./routes/profile";
 import categoriesRouter from "./routes/categories";
+import photosRouter from "./routes/photos";
 
 const app = express();
 
@@ -30,5 +31,6 @@ app.use("/api/users", usersRouter);
 app.use("/api", interactionsRouter);
 app.use("/api/users", profileRouter);
 app.use("/api/categories", categoriesRouter);
+app.use("/api/photos", photosRouter);
 
 export default app;

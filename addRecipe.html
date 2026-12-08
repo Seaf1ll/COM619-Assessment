@@ -20,8 +20,7 @@
       <div class="container add-page">
         <h1>Create a New Recipe</h1>
         <p class="add-intro">
-          Share your culinary creation with food lovers around the world. Photo
-          upload is coming soon.
+          Share your culinary creation with food lovers around the world.
         </p>
 
         <form id="recipe-form" novalidate>
@@ -80,6 +79,20 @@
                 >
               </label>
             </fieldset>
+          </section>
+
+          <section class="add-card">
+            <h2>Photo</h2>
+            <p class="add-hint">
+              Add a photo of your finished dish. JPEG, PNG or WebP, up to 1 MB.
+            </p>
+            <input
+              id="photo"
+              name="photo"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            />
+            <img id="photo-preview" class="photo-preview" alt="" hidden />
           </section>
 
           <section class="add-card">

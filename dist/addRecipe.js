@@ -1,4 +1,4 @@
-import { createRecipe, getCategoryOptions, getUser, } from "./api.js";
+import { createRecipe, getCategoryOptions, getUser, uploadPhoto, } from "./api.js";
 // Only signed in people can add recipes.
 if (!getUser()) {
     window.location.href = "login.html";
@@ -8,6 +8,8 @@ const ingredientRows = document.querySelector("#ingredient-rows");
 const stepRows = document.querySelector("#step-rows");
 const categoryBox = document.querySelector("#category-options");
 const errorBox = document.querySelector("#form-error");
+const photoInput = document.querySelector("#photo");
+const photoPreview = document.querySelector("#photo-preview");
 const submitButton = form.querySelector("button[type='submit']");
 let busy = false;
 const categoryTitles = {
@@ -153,6 +155,24 @@ for (let i = 0; i < 3; i++)
 for (let i = 0; i < 2; i++)
     addStepRow();
 void loadCategoryOptions();
+// Show a preview as soon as a photo is chosen, and stop files over 1 MB early.
+photoInput.addEventListener("change", () => {
+    errorBox.textContent = "";
+    const file = photoInput.files?.[0];
+    if (!file) {
+        photoPreview.hidden = true;
+        return;
+    }
+    if (file.size > 1024 * 1024) {
+        errorBox.textContent =
+            "That photo is over 1 MB. Please choose a smaller one.";
+        photoInput.value = "";
+        photoPreview.hidden = true;
+        return;
+    }
+    photoPreview.src = URL.createObjectURL(file);
+    photoPreview.hidden = false;
+});
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (busy)
@@ -168,6 +188,9 @@ form.addEventListener("submit", async (event) => {
     submitButton.disabled = true;
     submitButton.textContent = "Publishing...";
     try {
+        const file = photoInput.files?.[0];
+        if (file)
+            recipe.photoUrl = await uploadPhoto(file);
         const created = await createRecipe(recipe);
         window.location.href = `recipeDetails.html?id=${created.id}`;
     }

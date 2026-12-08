@@ -103,6 +103,31 @@ export async function createRecipe(recipe) {
     const response = await send("POST", "/recipes", recipe);
     return (await response.json());
 }
+// Sends the chosen image file to the server and returns the address it was saved at.
+export async function uploadPhoto(file) {
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${API_BASE_URL}/photos`, {
+        method: "POST",
+        headers: {
+            "Content-Type": file.type,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: file,
+    });
+    if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error ?? "Could not upload the photo");
+    }
+    const data = (await response.json());
+    return data.url;
+}
+// Uploaded photos are saved as "/api/photos/12". This puts the server address in
+// front, so it works on localhost and on the live site. Old links are left alone.
+export function photoSrc(url) {
+    if (url.startsWith("/api/"))
+        return API_BASE_URL.replace(/\/api$/, "") + url;
+    return url;
+}
 export async function getProfile() {
     return (await send("GET", "/users/me/profile")).json();
 }
@@ -112,8 +137,12 @@ export async function getMyRecipes() {
 export async function getSavedRecipes() {
     return (await send("GET", "/users/me/favourites")).json();
 }
-export async function updateProfile(displayName, bio) {
-    const response = await send("PUT", "/users/me", { displayName, bio });
+export async function updateProfile(displayName, bio, avatarUrl) {
+    const response = await send("PUT", "/users/me", {
+        displayName,
+        bio,
+        avatarUrl,
+    });
     return (await response.json());
 }
 export async function deleteRecipe(id) {

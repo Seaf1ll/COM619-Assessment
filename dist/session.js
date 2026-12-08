@@ -1,4 +1,5 @@
 import { getUser, logout } from "./api.js";
+import { photoSrc } from "./api.js";
 function initials(name) {
     return name
         .split(" ")
@@ -23,7 +24,7 @@ export function initSession() {
     let avatar;
     if (user.avatarUrl) {
         const img = document.createElement("img");
-        img.src = user.avatarUrl;
+        img.src = photoSrc(user.avatarUrl);
         img.alt = "";
         avatar = img;
     }

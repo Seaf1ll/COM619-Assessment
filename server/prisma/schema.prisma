@@ -35,6 +35,7 @@ model User {
   comments   Comment[]
   likes      Like[]
   favourites Favourite[]
+  uploads    Upload[]
 }
 
 model Recipe {
@@ -156,4 +157,14 @@ model RecipeCategory {
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
 
   @@id([recipeId, categoryId])
+}
+
+model Upload {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  contentType String   @db.VarChar(50)
+  data        Bytes
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

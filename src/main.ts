@@ -1,4 +1,5 @@
 import { getRecipes, type Recipe } from "./recipes.js";
+import { photoSrc } from "./api.js";
 
 const categoryLink = (name: string): string =>
   "recipes.html?category=" + encodeURIComponent(name);
@@ -8,7 +9,7 @@ function categoryCard(name: string, image: string): HTMLAnchorElement {
   link.className = "category-card";
   link.href = categoryLink(name);
   const photo = document.createElement("img");
-  photo.src = image;
+  photo.src = photoSrc(image);
   photo.alt = "";
   photo.loading = "lazy";
   const label = document.createElement("span");
@@ -44,7 +45,7 @@ function recipeCard(recipe: Recipe): HTMLElement {
   const card = document.createElement("article");
   card.className = "recipe-card";
   const photo = document.createElement("img");
-  photo.src = recipe.photo;
+  photo.src = photoSrc(recipe.photo);
   photo.alt = recipe.name;
   photo.loading = "lazy";
   const body = document.createElement("div");
