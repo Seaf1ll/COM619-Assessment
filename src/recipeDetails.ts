@@ -3,6 +3,7 @@ import { photoSrc } from "./api.js";
 import {
   addComment,
   deleteComment,
+  deleteRecipe,
   getRecipe,
   getUser,
   setFavourite,
@@ -141,11 +142,30 @@ function render(recipe: RecipeDetail): void {
   if (recipe.viewer.isOwner) {
     const edit = el("button", "button secondary", "Edit Recipe");
     edit.type = "button";
+    edit.addEventListener("click", () => {
+      window.location.href = `addRecipe.html?edit=${recipe.id}`;
+    });
+
     const remove = el("button", "button secondary", "Delete");
     remove.type = "button";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm("Delete this recipe? This cannot be undone.")) return;
+      remove.disabled = true;
+      try {
+        await deleteRecipe(recipe.id);
+        window.location.href = "profile.html";
+      } catch (error) {
+        actionError.textContent =
+          error instanceof Error
+            ? error.message
+            : "Could not delete the recipe";
+        remove.disabled = false;
+      }
+    });
     actions.append(edit, remove);
   }
   info.append(actions);
+  info.append(actionError);
 
   if (!user) {
     const note = el("p", "recipe-signin");

@@ -103,6 +103,10 @@ export async function createRecipe(recipe) {
     const response = await send("POST", "/recipes", recipe);
     return (await response.json());
 }
+export async function updateRecipe(id, recipe) {
+    const response = await send("PUT", `/recipes/${id}`, recipe);
+    return (await response.json());
+}
 // Sends the chosen image file to the server and returns the address it was saved at.
 export async function uploadPhoto(file) {
     const token = localStorage.getItem("token");

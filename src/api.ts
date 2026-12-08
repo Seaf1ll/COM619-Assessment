@@ -82,6 +82,7 @@ export interface RecipeDetail {
   photos: { url: string; isThumbnail: boolean }[];
   ingredients: { name: string; quantity: number | null; unit: string | null }[];
   steps: { stepNumber: number; instruction: string }[];
+  categories: { id: number; name: string; type: string }[];
   comments: {
     id: number;
     body: string;
@@ -168,6 +169,14 @@ export interface NewRecipe {
 
 export async function createRecipe(recipe: NewRecipe): Promise<{ id: number }> {
   const response = await send("POST", "/recipes", recipe);
+  return (await response.json()) as { id: number };
+}
+
+export async function updateRecipe(
+  id: number,
+  recipe: NewRecipe,
+): Promise<{ id: number }> {
+  const response = await send("PUT", `/recipes/${id}`, recipe);
   return (await response.json()) as { id: number };
 }
 
