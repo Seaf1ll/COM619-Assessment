@@ -45,6 +45,31 @@ router.get("/", async (req, res) => {
   res.json(rows.map(toRecipeSummary));
 });
 
+// GET /api/recipes/popular -> the 8 public recipes people interact with most
+// Score = likes + favourites + comments. Newest first when the score is the same.
+// This must stay above /:id, or "popular" would be read as a recipe id.
+router.get("/popular", async (_req, res) => {
+  const rows = await prisma.recipe.findMany({
+    where: { isPublic: true },
+    include: {
+      photos: { where: { isThumbnail: true }, take: 1 },
+      _count: { select: { likes: true, favourites: true, comments: true } },
+    },
+  });
+
+  const score = (r: (typeof rows)[number]) =>
+    r._count.likes + r._count.favourites + r._count.comments;
+
+  const top = rows
+    .sort(
+      (a, b) =>
+        score(b) - score(a) || b.createdAt.getTime() - a.createdAt.getTime(),
+    )
+    .slice(0, 8);
+
+  res.json(top.map(toRecipeSummary));
+});
+
 // GET /api/recipes/:id -> one recipe with everything the detail page shows
 router.get("/:id", async (req, res) => {
   const id = Number(req.params.id);

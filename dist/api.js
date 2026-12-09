@@ -141,6 +141,9 @@ export async function getMyRecipes() {
 export async function getSavedRecipes() {
     return (await send("GET", "/users/me/favourites")).json();
 }
+export async function getPopularRecipes() {
+    return (await send("GET", "/recipes/popular")).json();
+}
 export async function updateProfile(displayName, bio, avatarUrl) {
     const response = await send("PUT", "/users/me", {
         displayName,
