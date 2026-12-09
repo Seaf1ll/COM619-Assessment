@@ -3,37 +3,39 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import app from "../../src/app";
 import { prisma } from "../../src/lib/prisma";
 
-let privateRecipeId: number;
+// These tests make their own user and recipes, so they do not depend on
+// the seed data or on what other people have added to the database.
+const stamp = Date.now();
+const email = `recipes-test-${stamp}@example.com`;
+const cuisine = `TestCuisine${stamp}`;
 
-// Runs once before the tests: add a private recipe to check it stays hidden.
 beforeAll(async () => {
-  const user = await prisma.user.findFirstOrThrow({
-    where: { email: "demo@example.com" },
-  });
-  const recipe = await prisma.recipe.create({
+  await prisma.user.create({
     data: {
-      userId: user.id,
-      name: "Secret test recipe",
-      cuisine: "Italian",
-      minutes: 10,
-      isPublic: false,
+      email,
+      passwordHash: "not-used-in-this-test",
+      displayName: "Recipes Test",
+      recipes: {
+        create: [
+          { name: "Test public one", cuisine, minutes: 10, isPublic: true },
+          { name: "Test public two", cuisine, minutes: 20, isPublic: true },
+          { name: "Secret test recipe", cuisine, minutes: 5, isPublic: false },
+        ],
+      },
     },
   });
-  privateRecipeId = recipe.id;
 });
 
-// Runs once after the tests: remove it again and close the connection.
+// Deleting the user also deletes its recipes (cascade).
 afterAll(async () => {
-  await prisma.recipe.delete({ where: { id: privateRecipeId } });
+  await prisma.user.deleteMany({ where: { email } });
   await prisma.$disconnect();
 });
 
 describe("GET /api/recipes", () => {
   it("returns every public recipe", async () => {
     const response = await request(app).get("/api/recipes");
-    const publicCount = await prisma.recipe.count({
-      where: { isPublic: true },
-    });
+    const publicCount = await prisma.recipe.count({ where: { isPublic: true } });
 
     expect(response.status).toBe(200);
     expect(response.body).toHaveLength(publicCount);
@@ -43,31 +45,20 @@ describe("GET /api/recipes", () => {
     const response = await request(app).get("/api/recipes");
 
     for (const recipe of response.body) {
-      expect(Object.keys(recipe).sort()).toEqual([
-        "cuisine",
-        "id",
-        "likes",
-        "minutes",
-        "name",
-        "photo",
-      ]);
+      expect(Object.keys(recipe).sort()).toEqual(
+        ["cuisine", "id", "likes", "minutes", "name", "photo"],
+      );
       expect(typeof recipe.id).toBe("number");
       expect(typeof recipe.likes).toBe("number");
     }
   });
 
   it("filters by cuisine", async () => {
-    const response = await request(app).get("/api/recipes?category=Indian");
-    const indianCount = await prisma.recipe.count({
-      where: { cuisine: "Indian", isPublic: true },
-    });
+    const response = await request(app).get(`/api/recipes?category=${cuisine}`);
+    const names = response.body.map((r: { name: string }) => r.name).sort();
 
     expect(response.status).toBe(200);
-    expect(indianCount).toBeGreaterThan(0);
-    expect(response.body).toHaveLength(indianCount);
-    for (const recipe of response.body) {
-      expect(recipe.cuisine).toBe("Indian");
-    }
+    expect(names).toEqual(["Test public one", "Test public two"]);
   });
 
   it("returns an empty list for a cuisine with no recipes", async () => {
@@ -78,7 +69,7 @@ describe("GET /api/recipes", () => {
   });
 
   it("never returns private recipes", async () => {
-    const response = await request(app).get("/api/recipes?category=Italian");
+    const response = await request(app).get(`/api/recipes?category=${cuisine}`);
     const names = response.body.map((r: { name: string }) => r.name);
 
     expect(names).not.toContain("Secret test recipe");
