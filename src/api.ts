@@ -238,6 +238,10 @@ export async function getSavedRecipes(): Promise<RecipeSummary[]> {
   return (await send("GET", "/users/me/favourites")).json();
 }
 
+export async function getPopularRecipes(): Promise<RecipeSummary[]> {
+  return (await send("GET", "/recipes/popular")).json();
+}
+
 export async function updateProfile(
   displayName: string,
   bio: string,

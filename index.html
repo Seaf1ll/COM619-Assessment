@@ -4,7 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Home | Global Cuisine</title>
-    <script>document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";</script>
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.getItem("theme") === "dark" ? "dark" : "light";
+    </script>
     <link rel="stylesheet" href="styles.css" />
     <script type="module" src="dist/main.js"></script>
     <script type="module" src="dist/layout.js"></script>
@@ -37,8 +40,8 @@
       </section>
 
       <section class="container section">
-        <h2>Popular Cuisines</h2>
-        <div id="popular" class="popular"></div>
+        <h2>Popular Recipes</h2>
+        <div id="popular-recipes" class="popular-recipes"></div>
       </section>
 
       <section class="why">

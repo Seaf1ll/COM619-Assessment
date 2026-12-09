@@ -1,5 +1,5 @@
 import { getRecipes, type Recipe } from "./recipes.js";
-import { photoSrc } from "./api.js";
+import { getPopularRecipes, photoSrc } from "./api.js";
 
 const categoryLink = (name: string): string =>
   "recipes.html?category=" + encodeURIComponent(name);
@@ -81,3 +81,13 @@ getRecipes({
   const grid = document.querySelector("#recipes");
   if (grid) grid.replaceChildren(...recipes.map(recipeCard));
 });
+
+// Home page: the most popular recipes.
+const popularBox = document.querySelector("#popular-recipes");
+if (popularBox) {
+  getPopularRecipes()
+    .then((recipes) => popularBox.replaceChildren(...recipes.map(recipeCard)))
+    .catch(() => {
+      popularBox.textContent = "Popular recipes could not be loaded.";
+    });
+}
