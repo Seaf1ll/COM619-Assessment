@@ -1,5 +1,5 @@
 // On your laptop the site talks to your own server. On the live site it talks to the hosted one.
-const LIVE_API_URL = "https://REPLACE-ME.onrender.com/api";
+const LIVE_API_URL = "https://global-cuisine-api.onrender.com/api";
 const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
 export const API_BASE_URL = isLocal
