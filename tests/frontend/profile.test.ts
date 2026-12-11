@@ -168,7 +168,11 @@ describe("profile page", () => {
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
     await vi.waitFor(() => expect(pageText()).toContain("Zed Baker"));
-    expect(api.updateProfile).toHaveBeenCalledWith("Zed Baker", "New bio");
+    expect(api.updateProfile).toHaveBeenCalledWith(
+      "Zed Baker",
+      "New bio",
+      undefined,
+    );
     expect(api.updateStoredUser).toHaveBeenCalledWith({
       displayName: "Zed Baker",
     });

@@ -1,0 +1,67 @@
+/* Recipe cards: grid, rounded corners, lift on hover.
+   Used on the home, recipes and profile pages. */
+
+#recipes,
+.popular-recipes,
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.75rem;
+}
+
+.recipe-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border, rgba(128, 128, 128, 0.25));
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.recipe-card:hover,
+.recipe-card:focus-within {
+  transform: translateY(-8px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.2);
+}
+
+.recipe-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.recipe-card:hover img {
+  transform: scale(1.05);
+}
+
+.recipe-card .card-body {
+  padding: 1rem 1.15rem 1.25rem;
+}
+
+/* The whole card is clickable, not only the title. */
+.recipe-card h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+/* Buttons on a card stay clickable above that link. */
+.recipe-card .card-action {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recipe-card,
+  .recipe-card img {
+    transition: none;
+  }
+  .recipe-card:hover,
+  .recipe-card:focus-within,
+  .recipe-card:hover img {
+    transform: none;
+  }
+}

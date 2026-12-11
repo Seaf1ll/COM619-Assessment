@@ -4,9 +4,11 @@ import {
   getProfile,
   getSavedRecipes,
   getUser,
+  photoSrc,
   setFavourite,
   updateProfile,
   updateStoredUser,
+  uploadPhoto,
   type Profile,
   type RecipeSummary,
 } from "./api.js";
@@ -52,6 +54,14 @@ function editForm(): HTMLElement {
   bio.maxLength = 500;
   bio.value = current.bio ?? "";
 
+  // New: choose a profile photo from your device.
+  const photoLabel = el("label", undefined, "Profile photo");
+  photoLabel.htmlFor = "edit-photo";
+  const photo = el("input");
+  photo.id = "edit-photo";
+  photo.type = "file";
+  photo.accept = "image/jpeg,image/png,image/webp";
+
   const error = el("p", "profile-error");
   const save = el("button", "button", "Save");
   save.type = "submit";
@@ -67,13 +77,30 @@ function editForm(): HTMLElement {
     save.disabled = true;
     error.textContent = "";
     try {
-      const updated = await updateProfile(name.value.trim(), bio.value.trim());
+      // If a photo was chosen, upload it first and get its address back.
+      const file = photo.files?.[0];
+      if (file && file.size > 1024 * 1024) {
+        throw new Error(
+          "That photo is over 1 MB. Please choose a smaller one.",
+        );
+      }
+      const avatarUrl = file ? await uploadPhoto(file) : undefined;
+
+      const updated = await updateProfile(
+        name.value.trim(),
+        bio.value.trim(),
+        avatarUrl,
+      );
       profile = {
         ...current,
         displayName: updated.displayName,
         bio: updated.bio,
+        avatarUrl: updated.avatarUrl,
       };
-      updateStoredUser({ displayName: updated.displayName });
+      updateStoredUser({
+        displayName: updated.displayName,
+        avatarUrl: updated.avatarUrl,
+      });
       draw();
     } catch (problem) {
       error.textContent =
@@ -84,7 +111,16 @@ function editForm(): HTMLElement {
     }
   });
 
-  form.append(nameLabel, name, bioLabel, bio, error, actions);
+  form.append(
+    nameLabel,
+    name,
+    bioLabel,
+    bio,
+    photoLabel,
+    photo,
+    error,
+    actions,
+  );
   return form;
 }
 
@@ -95,7 +131,7 @@ function banner(): HTMLElement {
   let avatar: HTMLElement;
   if (current.avatarUrl) {
     const img = el("img");
-    img.src = current.avatarUrl;
+    img.src = photoSrc(current.avatarUrl);
     img.alt = "";
     avatar = img;
   } else {
@@ -159,7 +195,7 @@ function card(recipe: RecipeSummary, mode: "mine" | "saved"): HTMLElement {
 
   if (recipe.photo) {
     const img = el("img");
-    img.src = recipe.photo;
+    img.src = photoSrc(recipe.photo);
     img.alt = recipe.name;
     img.loading = "lazy";
     article.append(img);

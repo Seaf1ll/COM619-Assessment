@@ -45,6 +45,31 @@ router.get("/", async (req, res) => {
   res.json(rows.map(toRecipeSummary));
 });
 
+// GET /api/recipes/popular -> the 8 public recipes people interact with most
+// Score = likes + favourites + comments. Newest first when the score is the same.
+// This must stay above /:id, or "popular" would be read as a recipe id.
+router.get("/popular", async (_req, res) => {
+  const rows = await prisma.recipe.findMany({
+    where: { isPublic: true },
+    include: {
+      photos: { where: { isThumbnail: true }, take: 1 },
+      _count: { select: { likes: true, favourites: true, comments: true } },
+    },
+  });
+
+  const score = (r: (typeof rows)[number]) =>
+    r._count.likes + r._count.favourites + r._count.comments;
+
+  const top = rows
+    .sort(
+      (a, b) =>
+        score(b) - score(a) || b.createdAt.getTime() - a.createdAt.getTime(),
+    )
+    .slice(0, 8);
+
+  res.json(top.map(toRecipeSummary));
+});
+
 // GET /api/recipes/:id -> one recipe with everything the detail page shows
 router.get("/:id", async (req, res) => {
   const id = Number(req.params.id);
@@ -123,9 +148,9 @@ router.get("/:id", async (req, res) => {
   });
 });
 
-// POST /api/recipes -> create a recipe for the signed in user
-router.post("/", requireAuth, async (req, res) => {
-  const userId = res.locals.userId as number;
+// Reads and checks the recipe fields sent by the add and edit forms.
+// Returns either { error } or { value } with everything cleaned up.
+async function readRecipe(body: any, userId: number) {
   const {
     name,
     description,
@@ -135,7 +160,8 @@ router.post("/", requireAuth, async (req, res) => {
     ingredients,
     steps,
     categoryIds,
-  } = req.body ?? {};
+    photoUrl,
+  } = body ?? {};
 
   const cleanName = typeof name === "string" ? name.trim() : "";
 
@@ -178,6 +204,21 @@ router.post("/", requireAuth, async (req, res) => {
   if (pickedIds.some((id) => !found.some((c) => c.id === id))) {
     problems.push("One of the categories does not exist");
   }
+
+  // The photo must be one this user uploaded through /api/photos.
+  let cleanPhotoUrl: string | null = null;
+  if (typeof photoUrl === "string" && photoUrl) {
+    const match = /^\/api\/photos\/(\d+)$/.exec(photoUrl);
+    const upload = match
+      ? await prisma.upload.findFirst({
+          where: { id: Number(match[1]), userId },
+          select: { id: true },
+        })
+      : null;
+    if (upload) cleanPhotoUrl = photoUrl;
+    else problems.push("That photo was not uploaded by you");
+  }
+
   if (!cleanName || cleanName.length > 120)
     problems.push("Give the recipe a title of up to 120 characters");
   if (!cuisine) problems.push("Choose a cuisine");
@@ -189,30 +230,118 @@ router.post("/", requireAuth, async (req, res) => {
   if (cleanSteps.length === 0) problems.push("Add at least one step");
 
   if (problems.length > 0 || !cuisine) {
-    res.status(400).json({ error: problems.join(". ") });
-    return;
+    return { error: problems.join(". ") };
   }
 
-  const recipe = await prisma.recipe.create({
-    data: {
-      userId,
+  return {
+    value: {
       name: cleanName,
       description:
         typeof description === "string" && description.trim()
           ? description.trim()
           : null,
-      cuisine: cuisine.name,
-      minutes,
+      cuisineName: cuisine.name,
+      minutes: minutes as number,
       isPublic: isPublic !== false,
-      ingredients: { create: cleanIngredients },
-      steps: { create: cleanSteps },
+      ingredients: cleanIngredients,
+      steps: cleanSteps,
+      categoryIds: [cuisine, ...others].map((c) => c.id),
+      photoUrl: cleanPhotoUrl,
+    },
+  };
+}
+
+// POST /api/recipes -> create a recipe for the signed in user
+router.post("/", requireAuth, async (req, res) => {
+  const userId = res.locals.userId as number;
+
+  const result = await readRecipe(req.body, userId);
+  if ("error" in result) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  const r = result.value;
+
+  const recipe = await prisma.recipe.create({
+    data: {
+      userId,
+      name: r.name,
+      description: r.description,
+      cuisine: r.cuisineName,
+      minutes: r.minutes,
+      isPublic: r.isPublic,
+      ingredients: { create: r.ingredients },
+      steps: { create: r.steps },
+      photos: r.photoUrl
+        ? { create: { url: r.photoUrl, isThumbnail: true } }
+        : undefined,
       categories: {
-        create: [cuisine, ...others].map((c) => ({ categoryId: c.id })),
+        create: r.categoryIds.map((categoryId) => ({ categoryId })),
       },
     },
   });
 
   res.status(201).json({ id: recipe.id });
+});
+
+// PUT /api/recipes/:id -> change one of your own recipes
+router.put("/:id", requireAuth, async (req, res) => {
+  const userId = res.locals.userId as number;
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) {
+    res.status(400).json({ error: "Invalid recipe id" });
+    return;
+  }
+
+  const existing = await prisma.recipe.findUnique({
+    where: { id },
+    select: { userId: true },
+  });
+  if (!existing) {
+    res.status(404).json({ error: "Recipe not found" });
+    return;
+  }
+  if (existing.userId !== userId) {
+    res.status(403).json({ error: "You can only edit your own recipes" });
+    return;
+  }
+
+  const result = await readRecipe(req.body, userId);
+  if ("error" in result) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  const r = result.value;
+
+  // All or nothing: the old ingredients, steps and categories are replaced together.
+  await prisma.$transaction(async (tx) => {
+    await tx.ingredient.deleteMany({ where: { recipeId: id } });
+    await tx.step.deleteMany({ where: { recipeId: id } });
+    await tx.recipeCategory.deleteMany({ where: { recipeId: id } });
+    // A new photo replaces the old one. No new photo keeps the old one.
+    if (r.photoUrl) await tx.photo.deleteMany({ where: { recipeId: id } });
+
+    await tx.recipe.update({
+      where: { id },
+      data: {
+        name: r.name,
+        description: r.description,
+        cuisine: r.cuisineName,
+        minutes: r.minutes,
+        isPublic: r.isPublic,
+        ingredients: { create: r.ingredients },
+        steps: { create: r.steps },
+        photos: r.photoUrl
+          ? { create: { url: r.photoUrl, isThumbnail: true } }
+          : undefined,
+        categories: {
+          create: r.categoryIds.map((categoryId) => ({ categoryId })),
+        },
+      },
+    });
+  });
+
+  res.json({ id });
 });
 
 export default router;

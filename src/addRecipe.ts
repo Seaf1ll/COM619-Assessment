@@ -1,8 +1,13 @@
 import {
   createRecipe,
   getCategoryOptions,
+  getRecipe,
   getUser,
+  photoSrc,
+  updateRecipe,
+  uploadPhoto,
   type NewRecipe,
+  type RecipeDetail,
 } from "./api.js";
 
 // Only signed in people can add recipes.
@@ -10,14 +15,24 @@ if (!getUser()) {
   window.location.href = "login.html";
 }
 
+// addRecipe.html?edit=12 means: change recipe 12 instead of making a new one.
+const editParam = Number(
+  new URLSearchParams(window.location.search).get("edit"),
+);
+const editId = Number.isInteger(editParam) && editParam > 0 ? editParam : null;
+
 const form = document.querySelector<HTMLFormElement>("#recipe-form")!;
 const ingredientRows = document.querySelector<HTMLElement>("#ingredient-rows")!;
 const stepRows = document.querySelector<HTMLElement>("#step-rows")!;
 const categoryBox = document.querySelector<HTMLElement>("#category-options")!;
 const errorBox = document.querySelector<HTMLElement>("#form-error")!;
+const photoInput = document.querySelector<HTMLInputElement>("#photo")!;
+const photoPreview =
+  document.querySelector<HTMLImageElement>("#photo-preview")!;
 const submitButton = form.querySelector<HTMLButtonElement>(
   "button[type='submit']",
 )!;
+const submitLabel = editId ? "Save Changes" : "Publish Recipe";
 let busy = false;
 
 const categoryTitles = {
@@ -53,7 +68,11 @@ function removeButton(
   return button;
 }
 
-function addIngredientRow(): void {
+function addIngredientRow(item?: {
+  quantity: number | null;
+  unit: string | null;
+  name: string;
+}): void {
   const row = document.createElement("div");
   row.className = "ingredient-row";
 
@@ -69,17 +88,25 @@ function addIngredientRow(): void {
   const name = input("ing-name", "Long-grain rice");
   name.setAttribute("aria-label", "Ingredient");
 
+  // When editing, the row starts filled in.
+  if (item) {
+    quantity.value = item.quantity === null ? "" : String(item.quantity);
+    unit.value = item.unit ?? "";
+    name.value = item.name;
+  }
+
   row.append(quantity, unit, name, removeButton(row, ingredientRows));
   ingredientRows.append(row);
 }
 
-function addStepRow(): void {
+function addStepRow(instruction = ""): void {
   const row = document.createElement("div");
   row.className = "step-row";
   const text = document.createElement("textarea");
   text.className = "step-text";
   text.rows = 2;
   text.placeholder = "Describe what to do in this step...";
+  text.value = instruction;
   row.append(text, removeButton(row, stepRows));
   stepRows.append(row);
 }
@@ -118,6 +145,75 @@ async function loadCategoryOptions(): Promise<void> {
   } catch {
     categoryBox.textContent =
       "Categories could not be loaded. Please refresh the page.";
+  }
+}
+
+// Edit mode: put the saved recipe into the form.
+function fillForm(recipe: RecipeDetail): void {
+  form.querySelector<HTMLInputElement>("#name")!.value = recipe.name;
+  form.querySelector<HTMLTextAreaElement>("#description")!.value =
+    recipe.description ?? "";
+  form.querySelector<HTMLInputElement>("#minutes")!.value = String(
+    recipe.minutes,
+  );
+  form.querySelector<HTMLInputElement>(
+    `input[name='privacy'][value='${recipe.isPublic ? "public" : "private"}']`,
+  )!.checked = true;
+
+  const cuisine = recipe.categories.find((c) => c.type === "cuisine");
+  if (cuisine) {
+    form.querySelector<HTMLSelectElement>("#cuisine")!.value = String(
+      cuisine.id,
+    );
+  }
+
+  const tickedIds = recipe.categories
+    .filter((c) => c.type !== "cuisine")
+    .map((c) => String(c.id));
+  form
+    .querySelectorAll<HTMLInputElement>("input[name='category']")
+    .forEach((box) => {
+      box.checked = tickedIds.includes(box.value);
+    });
+
+  ingredientRows.replaceChildren();
+  recipe.ingredients.forEach((item) => addIngredientRow(item));
+  if (recipe.ingredients.length === 0) addIngredientRow();
+
+  stepRows.replaceChildren();
+  recipe.steps.forEach((step) => addStepRow(step.instruction));
+  if (recipe.steps.length === 0) addStepRow();
+
+  // Show the current photo. Choosing a new file replaces it.
+  const photo = recipe.photos.find((p) => p.isThumbnail) ?? recipe.photos[0];
+  if (photo) {
+    photoPreview.src = photoSrc(photo.url);
+    photoPreview.hidden = false;
+  }
+}
+
+async function startEditing(id: number): Promise<void> {
+  document.title = "Edit Recipe | Global Cuisine";
+  document.querySelector("h1")!.textContent = "Edit Your Recipe";
+  document.querySelector(".add-intro")!.textContent =
+    "Change anything you like, then save. Choose a new photo only if you want to replace the current one.";
+  submitButton.textContent = submitLabel;
+  document
+    .querySelector<HTMLAnchorElement>(".add-actions a")!
+    .setAttribute("href", `recipeDetails.html?id=${id}`);
+
+  try {
+    const recipe = await getRecipe(id);
+    if (!recipe.viewer.isOwner) {
+      errorBox.textContent = "You can only edit your own recipes.";
+      submitButton.disabled = true;
+      return;
+    }
+    fillForm(recipe);
+  } catch (error) {
+    errorBox.textContent =
+      error instanceof Error ? error.message : "Could not load the recipe.";
+    submitButton.disabled = true;
   }
 }
 
@@ -178,13 +274,39 @@ function check(recipe: NewRecipe): string | null {
 
 document
   .querySelector("#add-ingredient")!
-  .addEventListener("click", addIngredientRow);
-document.querySelector("#add-step")!.addEventListener("click", addStepRow);
+  .addEventListener("click", () => addIngredientRow());
+document
+  .querySelector("#add-step")!
+  .addEventListener("click", () => addStepRow());
 
 // Start with a few empty rows.
 for (let i = 0; i < 3; i++) addIngredientRow();
 for (let i = 0; i < 2; i++) addStepRow();
-void loadCategoryOptions();
+
+// The category boxes must exist before an edited recipe can tick them.
+void (async () => {
+  await loadCategoryOptions();
+  if (editId) await startEditing(editId);
+})();
+
+// Show a preview as soon as a photo is chosen, and stop files over 1 MB early.
+photoInput.addEventListener("change", () => {
+  errorBox.textContent = "";
+  const file = photoInput.files?.[0];
+  if (!file) {
+    photoPreview.hidden = true;
+    return;
+  }
+  if (file.size > 1024 * 1024) {
+    errorBox.textContent =
+      "That photo is over 1 MB. Please choose a smaller one.";
+    photoInput.value = "";
+    photoPreview.hidden = true;
+    return;
+  }
+  photoPreview.src = URL.createObjectURL(file);
+  photoPreview.hidden = false;
+});
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -200,16 +322,24 @@ form.addEventListener("submit", async (event) => {
 
   busy = true;
   submitButton.disabled = true;
-  submitButton.textContent = "Publishing...";
+  submitButton.textContent = editId ? "Saving..." : "Publishing...";
 
   try {
-    const created = await createRecipe(recipe);
-    window.location.href = `recipeDetails.html?id=${created.id}`;
+    const file = photoInput.files?.[0];
+    if (file) recipe.photoUrl = await uploadPhoto(file);
+
+    if (editId) {
+      await updateRecipe(editId, recipe);
+      window.location.href = `recipeDetails.html?id=${editId}`;
+    } else {
+      const created = await createRecipe(recipe);
+      window.location.href = `recipeDetails.html?id=${created.id}`;
+    }
   } catch (error) {
     errorBox.textContent =
-      error instanceof Error ? error.message : "Could not publish the recipe";
+      error instanceof Error ? error.message : "Could not save the recipe";
     busy = false;
     submitButton.disabled = false;
-    submitButton.textContent = "Publish Recipe";
+    submitButton.textContent = submitLabel;
   }
 });

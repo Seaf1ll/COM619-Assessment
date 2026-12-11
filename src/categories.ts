@@ -1,4 +1,5 @@
 import { getCategoryTiles, type CategoryType } from "./api.js";
+import { photoSrc } from "./api.js";
 
 const container = document.querySelector<HTMLElement>("#category-groups")!;
 
@@ -81,7 +82,7 @@ async function showCategories(): Promise<void> {
 
         if (tile.photo) {
           const image = document.createElement("img");
-          image.src = tile.photo;
+          image.src = photoSrc(tile.photo);
           image.alt = "";
           link.append(image);
         } else {

@@ -1,11 +1,12 @@
 import { getRecipes } from "./recipes.js";
+import { getPopularRecipes, photoSrc } from "./api.js";
 const categoryLink = (name) => "recipes.html?category=" + encodeURIComponent(name);
 function categoryCard(name, image) {
     const link = document.createElement("a");
     link.className = "category-card";
     link.href = categoryLink(name);
     const photo = document.createElement("img");
-    photo.src = image;
+    photo.src = photoSrc(image);
     photo.alt = "";
     photo.loading = "lazy";
     const label = document.createElement("span");
@@ -38,7 +39,7 @@ function recipeCard(recipe) {
     const card = document.createElement("article");
     card.className = "recipe-card";
     const photo = document.createElement("img");
-    photo.src = recipe.photo;
+    photo.src = photoSrc(recipe.photo);
     photo.alt = recipe.name;
     photo.loading = "lazy";
     const body = document.createElement("div");
@@ -73,3 +74,12 @@ getRecipes({
     if (grid)
         grid.replaceChildren(...recipes.map(recipeCard));
 });
+// Home page: the most popular recipes.
+const popularBox = document.querySelector("#popular-recipes");
+if (popularBox) {
+    getPopularRecipes()
+        .then((recipes) => popularBox.replaceChildren(...recipes.map(recipeCard)))
+        .catch(() => {
+        popularBox.textContent = "Popular recipes could not be loaded.";
+    });
+}

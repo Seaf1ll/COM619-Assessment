@@ -73,6 +73,7 @@ router.put("/me", requireAuth, async (req, res) => {
       ? req.body.displayName.trim()
       : "";
   const bio = req.body?.bio;
+  const avatarUrl = req.body?.avatarUrl;
 
   if (!displayName || displayName.length > 50) {
     res.status(400).json({ error: "Your name must be 1 to 50 characters" });
@@ -87,11 +88,32 @@ router.put("/me", requireAuth, async (req, res) => {
     return;
   }
 
+  // A new profile photo must be one this user uploaded through /api/photos.
+  let cleanAvatarUrl: string | undefined;
+  if (avatarUrl !== undefined && avatarUrl !== null) {
+    const match =
+      typeof avatarUrl === "string"
+        ? /^\/api\/photos\/(\d+)$/.exec(avatarUrl)
+        : null;
+    const upload = match
+      ? await prisma.upload.findFirst({
+          where: { id: Number(match[1]), userId },
+          select: { id: true },
+        })
+      : null;
+    if (!upload) {
+      res.status(400).json({ error: "That photo was not uploaded by you" });
+      return;
+    }
+    cleanAvatarUrl = avatarUrl;
+  }
+
   const user = await prisma.user.update({
     where: { id: userId },
     data: {
       displayName,
       bio: typeof bio === "string" && bio.trim() ? bio.trim() : null,
+      ...(cleanAvatarUrl ? { avatarUrl: cleanAvatarUrl } : {}),
     },
     select: {
       id: true,
