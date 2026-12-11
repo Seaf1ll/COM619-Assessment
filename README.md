@@ -1,92 +1,85 @@
-# COM619-Assessment
-Repository for group work.
-Contributors:
-Michael
-badreddine
-kenny
-
-You should create a ".env" file if you do not have one inside the server. the ".env" file should have this: 
-
-DATABASE_URL="postgresql://neondb_owner:npg_i8EekJbdO1hp@ep-icy-mountain-zajm7588.c-2.eu-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
-
-JWT_SECRET=" run this command in ur terminal: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))" / then copy and past what you get" 
-
-and create a gitignore for it if you do not have it. 
-after that you install the prisma 
-
-npm install
-npx prisma generate
-
 # Global Cuisine
 
-**Global Cuisine** is a recipe-sharing web application where people can discover dishes from around the world, share their own recipes, and save the ones they love. It is being built by a team of four for the **COM619 DevOps** module at Solent University, with a focus on agile teamwork, Git workflow, continuous integration and delivery, and monitoring.
+**Global Cuisine** is a recipe sharing web application where people can discover dishes from around the world, share their own recipes, and save the ones they love. It was built by a team of four for the **COM619 DevOps** module at Solent University, with a focus on agile teamwork, a Git workflow, continuous integration and delivery, and monitoring.
 
-| | |
-| --- | --- |
-| **Live app** |  |
-| **Project board** |  |
-| **Licence** | Apache License 2.0 |
+|                         |                                                    |
+| ----------------------- | -------------------------------------------------- |
+| **Live app (frontend)** | Coming soon, link added when deployed              |
+| **Live API**            | https://global-cuisine-api.onrender.com/api/health |
+| **Project board**       | Add link here                                      |
+| **Licence**             | Apache License 2.0                                 |
+
+The API is hosted on a free Render plan, so the first request after a quiet period can take up to a minute while the server wakes up.
 
 ---
 
 ## Team
 
-| Name | Main responsibility |
-| --- | --- |
-| Badreddine (Badr) | Backend and database |
-| Jake | Frontend |
-| Michael |  |
-| Kenny |  |
+| Name              | Main responsibility                                                                                                   |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Badreddine (Badr) | Backend, database and CI                                                                                              |
+| Jake              | Early frontend                                                                                                        |
+| Michael           | Add here                                                                                                              |
+| Kenny (Bello)     | Login and profile, categories, photo uploads, recipe editing, popular recipes, card design, deployment and monitoring |
 
 ---
 
 ## Features
 
-Based on the assessment scenario. Status is updated at the end of each sprint.
-
 ### Guests
-| Feature | Status |
-| --- | --- |
-| Browse recipes with a thumbnail | In progress: pages built, backend endpoint done, connection pending |
-| Create a new account | Not started |
 
-### Signed-in users
-| Feature | Status |
-| --- | --- |
-| Log in and log out | Not started |
-| Upload a profile picture | Not started |
-| Update profile | Not started |
-| Global preferences (dark mode, units) | Not started (database ready) |
-| Create recipes with steps, ingredients and photos | Not started (database ready) |
-| Edit and delete own recipes | Not started |
-| Private or public recipes | Not started (database ready) |
-| Like and favourite recipes | Not started (database ready) |
-| Comment on recipes (create, edit, delete own) | Not started (database ready) |
+| Feature                                 | Status |
+| --------------------------------------- | ------ |
+| Browse recipes with a thumbnail         | Done   |
+| Filter by cuisine and browse categories | Done   |
+| Create a new account                    | Done   |
+
+### Signed in users
+
+| Feature                                           | Status |
+| ------------------------------------------------- | ------ |
+| Log in and log out                                | Done   |
+| Upload a profile picture                          | Done   |
+| Update profile                                    | Done   |
+| Global preferences (dark mode, units)             | Done   |
+| Create recipes with steps, ingredients and photos | Done   |
+| Edit and delete own recipes                       | Done   |
+| Private or public recipes                         | Done   |
+| Like and favourite recipes                        | Done   |
+| Comment on recipes                                | Done   |
+| Popular recipes on the home page                  | Done   |
 
 ### DevOps
-| Practice | Status |
-| --- | --- |
-| Shared GitHub repository | Done |
-| Apache 2.0 licence | Done |
-| Kanban board and sprint plan | In progress |
-| Contribution guide (CONTRIBUTING.md) | Not started |
-| Branch protection and pull request reviews | Not started |
-| CI pipeline with GitHub Actions (lint, type-check, test, build) | Not started |
-| Automated tests (unit, integration, acceptance) | Not started |
-| Automatic deployment | Not started |
-| Logging, metrics and monitoring | Not started |
+
+| Practice                                                      | Status                                     |
+| ------------------------------------------------------------- | ------------------------------------------ |
+| Shared GitHub repository                                      | Done                                       |
+| Apache 2.0 licence                                            | Done                                       |
+| Kanban board and three sprints                                | Done, see the project board                |
+| Branches and pull requests                                    | Done, work is merged through pull requests |
+| CI pipeline with GitHub Actions (build and tests)             | Done                                       |
+| Linting and coverage report in CI                             | In progress                                |
+| Unit and integration tests                                    | Done                                       |
+| Acceptance tests                                              | In progress                                |
+| Backend deployment (Render)                                   | Done                                       |
+| Frontend deployment                                           | In progress                                |
+| Monitoring (scheduled health checks, Render logs and metrics) | Done                                       |
+| Contribution guide (CONTRIBUTING.md)                          | Not started                                |
 
 ---
 
 ## Tech stack
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | HTML, CSS, TypeScript |
-| Backend | Node.js, Express, TypeScript |
-| Database | PostgreSQL hosted on Neon |
-| Database toolkit | Prisma ORM 7 |
-| Version control | Git and GitHub |
+| Layer             | Technology                                  |
+| ----------------- | ------------------------------------------- |
+| Frontend          | HTML, CSS, TypeScript                       |
+| Backend           | Node.js, Express, TypeScript                |
+| Database          | PostgreSQL hosted on Neon                   |
+| Database toolkit  | Prisma ORM 7                                |
+| Login             | bcrypt password hashing and JSON Web Tokens |
+| Tests             | Vitest and supertest                        |
+| CI and monitoring | GitHub Actions                              |
+| Hosting           | Render                                      |
 
 ---
 
@@ -94,16 +87,15 @@ Based on the assessment scenario. Status is updated at the end of each sprint.
 
 ```
 COM619-Assessment/
-├── index.html, recipes.html,       frontend pages
-│   categories.html
-├── styles.css                       frontend styles
+├── index.html, recipes.html, ...    frontend pages
+├── styles.css                       main stylesheet, imports the files in css/
+├── css/                             CSS split by area (recipe cards so far)
 ├── assets/                          images used by the frontend
 ├── src/                             frontend TypeScript
-│   ├── main.ts                      builds the page content
-│   └── recipes.ts                   Recipe type and data loading
 ├── dist/                            compiled frontend JavaScript
-├── package.json, tsconfig.json      frontend settings
+├── tests/                           frontend tests
 ├── server/                          backend and database (see server/README.md)
+├── .github/workflows/               CI and monitoring
 ├── LICENSE                          Apache License 2.0
 └── README.md                        this file
 ```
@@ -115,51 +107,95 @@ The frontend and backend are **separate projects** with their own `package.json`
 ## Getting started
 
 ### Requirements
+
 - [Node.js](https://nodejs.org/) 22 or 24 (LTS)
 - Git
-- Access to the team's Neon database (for the backend; ask Badr)
+- A PostgreSQL database. The team uses Neon, so ask Badr for access, or use your own local database.
 
 ### 1. Clone the repository
+
 ```bash
 git clone https://github.com/Seaf1ll/COM619-Assessment.git
 cd COM619-Assessment
 ```
 
-### 2. Run the backend
-The full guide, including database setup, is in **[server/README.md](server/README.md)**. In short:
+### 2. Set up the backend
+
 ```bash
 cd server
 npm install
-cp .env.example .env        # then paste your Neon connection string into .env
-npx prisma migrate dev
+cp .env.example .env
+```
+
+Open `server/.env` and fill in two values. **Never commit this file or paste its contents anywhere.**
+
+- `DATABASE_URL`: your own database connection string.
+- `JWT_SECRET`: a long random string. Create one with:
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+  ```
+
+Then:
+
+```bash
 npx prisma generate
-npm run db:seed
+npx prisma migrate deploy
+npx tsx prisma/seedCategories.ts
 npm run dev                 # runs on http://localhost:3000
 ```
 
+Optional sample recipes: `npx tsx prisma/seedRecipes.ts` (needs a free `PIXABAY_API_KEY` in `.env` to download photos).
+
+> **Warning:** `npm run db:seed` deletes all users before it adds demo data. It is used by CI on a throwaway database. Never run it against the shared Neon database.
+
 ### 3. Run the frontend
+
 Open a second terminal in the top folder of the repo:
+
 ```bash
 npm install
 npm run build               # compiles src/ into dist/ (use "npm run watch" while editing)
 ```
-The pages load their scripts as modules, which browsers block when an HTML file is opened directly from disk. Serve the folder instead, using either the **Live Server** extension in VS Code or:
+
+The pages load their scripts as modules, which browsers block when an HTML file is opened directly from disk. Serve the folder instead, using the **Live Server** extension in VS Code or:
+
 ```bash
 npx serve .
 ```
+
+When the page runs on localhost it talks to the local backend. On any other address it talks to the live API.
+
+### 4. Run the tests
+
+```bash
+cd server && npm test       # backend tests
+cd .. && npm test           # frontend tests
+```
+
+---
+
+## Deployment and monitoring
+
+- **Backend:** a Render web service built from the `server` folder (`npm ci --include=dev && npm run build`, then `npm start`). Its settings are environment variables: `DATABASE_URL`, `JWT_SECRET`, `NODE_VERSION` and `FRONTEND_ORIGIN` (the address of the frontend, which the API allows through CORS).
+- **Frontend:** a static site built from the repo root with `npm run build`.
+- **Security basics:** passwords are hashed, logins use signed tokens, every write route checks who owns the data, uploads are limited to 1 MB images, and the API has a rate limit (stricter on login and sign up).
+- **Monitoring:** a GitHub Action (`monitor.yml`) calls the live API every 10 minutes and fails if it is down. It prints the status code and response time into the run log. Render's own Logs and Metrics tabs show server output and usage.
 
 ---
 
 ## How we work
 
 - **Sprints:** the work is organised into three sprints, each ending with a working increment of the app.
-- **Scrum:** a short weekly stand-up in class to report progress, problems and blockers.
-- **Board:** every task is a GitHub issue on the project board, moving from Backlog to Done.
-- **Branches:** nobody commits directly to `main`. Each piece of work is done on its own branch and merged through a pull request.
-- **Reviews:** every pull request is reviewed by at least one teammate before it is merged.
-- **Database changes:** only Badr edits the database schema. Request changes through a GitHub issue. See [server/README.md](server/README.md#9-day-to-day-workflows).
+- **Board:** tasks live on the project board, moving from Backlog to Done.
+- **Branches:** work is done on its own branch and merged into `main` through a pull request.
+- **Checks:** GitHub Actions builds the project and runs the tests on every push and pull request.
+- **Database changes:** the schema is changed through Prisma migrations. See [server/README.md](server/README.md#9-day-to-day-workflows).
 
-The full contribution process will be documented in `CONTRIBUTING.md`.
+---
+
+## Photo credits
+
+Recipe photos come from [Pixabay](https://pixabay.com/) and Wikimedia Commons. They keep their own licences and are credited to their photographers. Photos uploaded by users are stored in the database and belong to the people who uploaded them.
 
 ---
 
@@ -168,40 +204,46 @@ The full contribution process will be documented in `CONTRIBUTING.md`.
 ### Sprint 1
 
 **Thursday 2 October 2026**
+
 - Created the shared GitHub repository.
 
 **Thursday 9 October 2026**
+
 - All four team members joined the repository and added themselves to the contributors list.
 - Added the Apache 2.0 licence.
-- Broke the assessment brief and scenario down into a full task list for the project board.
+- Broke the assessment brief down into a full task list for the project board.
 - Agreed the tech stack, including TypeScript for both frontend and backend.
 - Planned the database design: users, recipes, ingredients, steps, photos, likes, favourites and comments.
 
 **Friday 16 October 2026**
+
 - Built the first three frontend pages: Home, Explore Recipes and Categories.
-- Added the frontend TypeScript that renders recipe and cuisine cards, using placeholder data until the backend is ready.
 
 **Saturday 17 October 2026**
-- Created the backend as a separate project in `server/` using Express and TypeScript.
-- Added `GET /api/health` and `GET /api/recipes` (with filtering by cuisine), returning data in the same shape the frontend expects.
-- Enabled CORS so the frontend can call the backend.
+
+- Created the backend as a separate project in `server/` with Express and TypeScript.
+- Added `GET /api/health` and `GET /api/recipes`.
 
 **Thursday 22 October 2026**
-- Created the PostgreSQL database on Neon.
-- Defined all 8 tables with Prisma and created them through the first database migration.
-- Added sample data: a demo user and 11 recipes with thumbnails.
-- Connected `GET /api/recipes` to the real database, including like counts.
-- Kept secrets out of Git and documented the backend and database setup in `server/README.md`.
+
+- Created the PostgreSQL database on Neon, defined the tables with Prisma and added sample data.
+- Connected `GET /api/recipes` to the real database.
+
+### Later work
+
+- **Early December 2026:** login, profiles, categories, creating recipes, likes, favourites and comments, with integration tests for each.
+- **9 December 2026:** photo uploads for recipes and profile pictures, editing own recipes, popular recipes, a responsive recipe card grid, and login and API rate limits.
+- **10 December 2026:** deployed the backend on Render.
+- **11 December 2026:** added the scheduled monitoring check and renamed the licence file so GitHub recognises it.
 
 ---
 
 ## Next steps
 
-- Connect the frontend's `getRecipes()` to `GET /api/recipes`.
-- Build the login system (register, login, logout).
-- Add the remaining recipe, like, favourite and comment endpoints.
-- Write `CONTRIBUTING.md` and turn on branch protection.
-- Set up the GitHub Actions CI pipeline and the first deployment.
+- Deploy the frontend and add the live link at the top of this file.
+- Add linting and a coverage report to the CI pipeline.
+- Add acceptance tests for the main user flows.
+- Write `CONTRIBUTING.md`.
 
 ---
 
