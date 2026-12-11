@@ -1,0 +1,28 @@
+name: Monitoring
+
+# Checks the live API every 10 minutes. This also stops the free Render
+# server from going to sleep.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check-api:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the health route
+        run: |
+          curl --fail --silent --show-error --max-time 90 \
+            --retry 3 --retry-delay 15 \
+            --output /dev/null \
+            --write-out "health: HTTP %{http_code} in %{time_total}s\n" \
+            https://global-cuisine-api.onrender.com/api/health
+
+      - name: Check the recipes route
+        run: |
+          curl --fail --silent --show-error --max-time 90 \
+            --retry 3 --retry-delay 15 \
+            --output /dev/null \
+            --write-out "popular recipes: HTTP %{http_code} in %{time_total}s\n" \
+            https://global-cuisine-api.onrender.com/api/recipes/popular
