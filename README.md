@@ -17,7 +17,7 @@ The API is hosted on a free Render plan, so the first request after a quiet peri
 
 | Name              | Main responsibility                                                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Badreddine (Badr) | Backend, database and CI                                                                                              |
+| Badreddine (Badr) | Backend, database and CI, connect the backend to the frontend                                                                                              |
 | Jake              | Early frontend                                                                                                        |
 | Michael           | Add here                                                                                                              |
 | Kenny (Bello)     | Login and profile, categories, photo uploads, recipe editing, popular recipes, card design, deployment and monitoring |
