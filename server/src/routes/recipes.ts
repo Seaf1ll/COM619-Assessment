@@ -150,7 +150,9 @@ router.get("/:id", async (req, res) => {
 
 // Reads and checks the recipe fields sent by the add and edit forms.
 // Returns either { error } or { value } with everything cleaned up.
-async function readRecipe(body: any, userId: number) {
+// hasPhoto is true when the recipe being edited already has a photo,
+// so an edit does not have to send a new one.
+async function readRecipe(body: any, userId: number, hasPhoto = false) {
   const {
     name,
     description,
@@ -164,6 +166,8 @@ async function readRecipe(body: any, userId: number) {
   } = body ?? {};
 
   const cleanName = typeof name === "string" ? name.trim() : "";
+  const cleanDescription =
+    typeof description === "string" ? description.trim() : "";
 
   const cleanIngredients = (Array.isArray(ingredients) ? ingredients : [])
     .map((item: any) => ({
@@ -219,12 +223,20 @@ async function readRecipe(body: any, userId: number) {
     else problems.push("That photo was not uploaded by you");
   }
 
+  // Every recipe must be complete before it reaches the database.
   if (!cleanName || cleanName.length > 120)
     problems.push("Give the recipe a title of up to 120 characters");
+  if (!cleanDescription || cleanDescription.length > 500)
+    problems.push("Add a short description of up to 500 characters");
   if (!cuisine) problems.push("Choose a cuisine");
   if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
     problems.push("Time must be a whole number of minutes");
   }
+  if (typeof isPublic !== "boolean") problems.push("Choose public or private");
+  if (!others.some((c) => c.type === "meal"))
+    problems.push("Choose at least one meal type");
+  if (!cleanPhotoUrl && !hasPhoto && !problems.some((p) => p.includes("photo")))
+    problems.push("Add a photo of the dish");
   if (cleanIngredients.length === 0)
     problems.push("Add at least one ingredient");
   if (cleanSteps.length === 0) problems.push("Add at least one step");
@@ -236,13 +248,10 @@ async function readRecipe(body: any, userId: number) {
   return {
     value: {
       name: cleanName,
-      description:
-        typeof description === "string" && description.trim()
-          ? description.trim()
-          : null,
+      description: cleanDescription,
       cuisineName: cuisine.name,
       minutes: minutes as number,
-      isPublic: isPublic !== false,
+      isPublic: isPublic as boolean,
       ingredients: cleanIngredients,
       steps: cleanSteps,
       categoryIds: [cuisine, ...others].map((c) => c.id),
@@ -255,7 +264,7 @@ async function readRecipe(body: any, userId: number) {
 router.post("/", requireAuth, async (req, res) => {
   const userId = res.locals.userId as number;
 
-  const result = await readRecipe(req.body, userId);
+  const result = await readRecipe(req.body, userId, false);
   if ("error" in result) {
     res.status(400).json({ error: result.error });
     return;
@@ -306,7 +315,10 @@ router.put("/:id", requireAuth, async (req, res) => {
     return;
   }
 
-  const result = await readRecipe(req.body, userId);
+  // An edit may keep the photo the recipe already has.
+  const photoCount = await prisma.photo.count({ where: { recipeId: id } });
+
+  const result = await readRecipe(req.body, userId, photoCount > 0);
   if ("error" in result) {
     res.status(400).json({ error: result.error });
     return;

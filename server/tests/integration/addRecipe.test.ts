@@ -7,18 +7,25 @@ import { prisma } from "../../src/lib/prisma";
 const email = `add-test-${Date.now()}@example.com`;
 const password = "password123";
 
+// A few bytes that start like a PNG file. The server only checks the type and size.
+const image = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3,
+]);
+
 let token = "";
 let userId = 0;
 let publicId = 0;
 let privateId = 0;
-let cuisineId = 0;
 
 const as = (value: string) => ({ Authorization: `Bearer ${value}` });
 
+// A complete recipe. beforeAll fills in the cuisine, meal type and photo.
 const valid = {
   name: "Test add recipe",
   description: "A test recipe",
   cuisineId: 0,
+  categoryIds: [] as number[],
+  photoUrl: "",
   minutes: 30,
   isPublic: true,
   ingredients: [
@@ -37,11 +44,22 @@ beforeAll(async () => {
     .send({ fullName: "Add Test", email, password });
   token = res.body.token;
   userId = res.body.user.id;
+
   const cuisine = await prisma.category.findFirstOrThrow({
     where: { type: "cuisine" },
   });
-  cuisineId = cuisine.id;
+  const meal = await prisma.category.findFirstOrThrow({
+    where: { type: "meal" },
+  });
   valid.cuisineId = cuisine.id;
+  valid.categoryIds = [meal.id];
+
+  const photo = await request(app)
+    .post("/api/photos")
+    .set(as(token))
+    .set("Content-Type", "image/png")
+    .send(image);
+  valid.photoUrl = photo.body.url;
 });
 
 // Deleting the user also deletes the recipes the tests made.
@@ -84,6 +102,18 @@ describe("POST /api/recipes", () => {
       res.body.steps.map((s: { stepNumber: number }) => s.stepNumber),
     ).toEqual([1, 2]);
     expect(res.body.viewer.isOwner).toBe(true);
+  });
+
+  it("saves the description, photo and meal type", async () => {
+    const res = await request(app)
+      .get(`/api/recipes/${publicId}`)
+      .set(as(token));
+
+    expect(res.body.description).toBe("A test recipe");
+    expect(res.body.photos[0].url).toBe(valid.photoUrl);
+    expect(
+      res.body.categories.some((c: { type: string }) => c.type === "meal"),
+    ).toBe(true);
   });
 
   it("shows a public recipe in the public list", async () => {
@@ -169,6 +199,18 @@ describe("POST /api/recipes", () => {
     expect(res.status).toBe(400);
   });
 
+  it("rejects a missing description", async () => {
+    const res = await create({ ...valid, description: "   " });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/description/i);
+  });
+
+  it("rejects a description over 500 characters", async () => {
+    const res = await create({ ...valid, description: "a".repeat(501) });
+    expect(res.status).toBe(400);
+  });
+
   it("rejects a missing cuisine", async () => {
     const res = await create({ ...valid, cuisineId: 0 });
 
@@ -176,8 +218,39 @@ describe("POST /api/recipes", () => {
     expect(res.body.error).toMatch(/cuisine/i);
   });
 
+  it("rejects a recipe with no meal type", async () => {
+    const res = await create({ ...valid, categoryIds: [] });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/meal/i);
+  });
+
+  it("rejects a recipe with no photo", async () => {
+    const res = await create({ ...valid, photoUrl: undefined });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/photo/i);
+  });
+
+  it("rejects a recipe that is not marked public or private", async () => {
+    const res = await create({ ...valid, isPublic: undefined });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/public or private/i);
+  });
+
   it("rejects a recipe with no ingredients", async () => {
     const res = await create({ ...valid, ingredients: [] });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/ingredient/i);
+  });
+
+  it("rejects ingredients that have no name", async () => {
+    const res = await create({
+      ...valid,
+      ingredients: [{ name: "  ", quantity: 1, unit: "g" }],
+    });
 
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/ingredient/i);
@@ -205,5 +278,13 @@ describe("POST /api/recipes", () => {
 
     expect(res.status).toBe(400);
     expect(res.body.error).toMatch(/cuisine/i);
+  });
+
+  it("saves nothing when the recipe is incomplete", async () => {
+    const before = await prisma.recipe.count({ where: { userId } });
+    await create({ ...valid, description: "" });
+    const after = await prisma.recipe.count({ where: { userId } });
+
+    expect(after).toBe(before);
   });
 });

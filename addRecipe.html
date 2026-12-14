@@ -20,12 +20,13 @@
       <div class="container add-page">
         <h1>Create a New Recipe</h1>
         <p class="add-intro">
-          Share your culinary creation with food lovers around the world.
+          Share your culinary creation with food lovers around the world. Fields
+          marked * are required.
         </p>
 
         <form id="recipe-form" novalidate>
           <section class="add-card">
-            <label for="name">Recipe Title</label>
+            <label for="name">Recipe Title *</label>
             <input
               id="name"
               name="name"
@@ -34,23 +35,24 @@
               placeholder="e.g., Classic Jollof Rice"
             />
 
-            <label for="description">Short Description</label>
+            <label for="description">Short Description *</label>
             <textarea
               id="description"
               name="description"
               rows="3"
+              maxlength="500"
               placeholder="Briefly describe the flavours, aroma, or story behind this dish..."
             ></textarea>
 
             <div class="add-row">
               <div>
-                <label for="cuisine">Cuisine</label>
+                <label for="cuisine">Cuisine *</label>
                 <select id="cuisine" name="cuisine">
                   <option value="">Choose a cuisine</option>
                 </select>
               </div>
               <div>
-                <label for="minutes">Total time (minutes)</label>
+                <label for="minutes">Total time (minutes) *</label>
                 <input
                   id="minutes"
                   name="minutes"
@@ -63,7 +65,7 @@
             </div>
 
             <fieldset class="privacy">
-              <legend>Recipe Privacy</legend>
+              <legend>Recipe Privacy *</legend>
               <label class="radio">
                 <input type="radio" name="privacy" value="public" checked />
                 <span
@@ -82,7 +84,7 @@
           </section>
 
           <section class="add-card">
-            <h2>Photo</h2>
+            <h2>Photo *</h2>
             <p class="add-hint">
               Add a photo of your finished dish. JPEG, PNG or WebP, up to 1 MB.
             </p>
@@ -96,20 +98,21 @@
           </section>
 
           <section class="add-card">
-            <h2>Categories</h2>
+            <h2>Categories *</h2>
             <p class="add-hint">
-              Tell people what kind of recipe this is, so they can find it. Tick
-              all that fit.
+              Tell people what kind of recipe this is, so they can find it.
+              Choose at least one meal type, and tick anything else that fits.
             </p>
             <div id="category-options"></div>
           </section>
 
           <section class="add-card">
-            <h2>Ingredients</h2>
+            <h2>Ingredients *</h2>
             <p class="add-hint">
-              Add one ingredient per row. Example: Amount 500, Unit g,
-              Ingredient Long-grain rice. For things you count, like eggs, leave
-              Unit empty.
+              Add at least one ingredient. The name is required. Amount and unit
+              are optional, so "salt, to taste" is fine. Example: Amount 500,
+              Unit g, Ingredient Long-grain rice. For things you count, like
+              eggs, leave Unit empty.
             </p>
             <div class="ingredient-head" aria-hidden="true">
               <span>Amount</span><span>Unit</span><span>Ingredient</span
@@ -133,9 +136,10 @@
           </section>
 
           <section class="add-card">
-            <h2>Cooking Steps</h2>
+            <h2>Cooking Steps *</h2>
             <p class="add-hint">
-              Break your recipe into simple, easy-to-follow steps.
+              Break your recipe into simple, easy-to-follow steps. Add at least
+              one.
             </p>
             <div id="step-rows"></div>
             <button type="button" id="add-step" class="add-more">

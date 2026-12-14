@@ -35,8 +35,11 @@ const submitButton = form.querySelector<HTMLButtonElement>(
 const submitLabel = editId ? "Save Changes" : "Publish Recipe";
 let busy = false;
 
+// True when an edited recipe already has a photo, so a new one is not needed.
+let hasExistingPhoto = false;
+
 const categoryTitles = {
-  meal: "Meal",
+  meal: "Meal type (choose at least one)",
   foodType: "Food type",
   preference: "Preference",
 } as const;
@@ -137,6 +140,9 @@ async function loadCategoryOptions(): Promise<void> {
         box.type = "checkbox";
         box.name = "category";
         box.value = String(option.id);
+        // Remember which kind of category this is, so the form can check
+        // that at least one meal type is ticked.
+        box.dataset.type = key;
         label.append(box, ` ${option.name}`);
         group.append(label);
       }
@@ -189,6 +195,7 @@ function fillForm(recipe: RecipeDetail): void {
   if (photo) {
     photoPreview.src = photoSrc(photo.url);
     photoPreview.hidden = false;
+    hasExistingPhoto = true;
   }
 }
 
@@ -260,13 +267,29 @@ function collect(): NewRecipe {
   };
 }
 
+// True when at least one meal type (Breakfast, Lunch...) is ticked.
+function hasMealType(): boolean {
+  return (
+    form.querySelector("input[name='category'][data-type='meal']:checked") !==
+    null
+  );
+}
+
+// Same rules as the server, so people get a clear message before sending.
 function check(recipe: NewRecipe): string | null {
   if (!recipe.name) return "Give your recipe a title.";
+  if (!recipe.description) return "Add a short description.";
+  if (recipe.description.length > 500)
+    return "The description can be up to 500 characters.";
   if (!Number.isInteger(recipe.cuisineId) || recipe.cuisineId < 1)
     return "Choose a cuisine.";
   if (!Number.isInteger(recipe.minutes) || recipe.minutes < 1) {
     return "Enter the total time as a whole number of minutes.";
   }
+  if (!hasMealType())
+    return "Choose at least one meal type, such as Breakfast or Dinner.";
+  if (!photoInput.files?.[0] && !hasExistingPhoto)
+    return "Add a photo of your dish.";
   if (recipe.ingredients.length === 0) return "Add at least one ingredient.";
   if (recipe.steps.length === 0) return "Add at least one step.";
   return null;
@@ -294,14 +317,15 @@ photoInput.addEventListener("change", () => {
   errorBox.textContent = "";
   const file = photoInput.files?.[0];
   if (!file) {
-    photoPreview.hidden = true;
+    // In edit mode the old photo is still there, so keep showing it.
+    photoPreview.hidden = !hasExistingPhoto;
     return;
   }
   if (file.size > 1024 * 1024) {
     errorBox.textContent =
       "That photo is over 1 MB. Please choose a smaller one.";
     photoInput.value = "";
-    photoPreview.hidden = true;
+    photoPreview.hidden = !hasExistingPhoto;
     return;
   }
   photoPreview.src = URL.createObjectURL(file);
