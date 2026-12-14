@@ -4,7 +4,13 @@ import { execSync } from "node:child_process";
 import app from "../../src/app";
 import { prisma } from "../../src/lib/prisma";
 
-// A valid recipe body without the category fields.
+// A few bytes that start like a PNG file. The server only checks the type and size.
+const image = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3,
+]);
+
+// A complete recipe body without the category fields.
+// beforeAll fills in photoUrl once the test user has uploaded a photo.
 const baseRecipe = {
   name: "Category test recipe",
   description: "Made by the category tests",
@@ -12,6 +18,7 @@ const baseRecipe = {
   isPublic: true,
   ingredients: [{ name: "Rice", quantity: 1, unit: "cup" }],
   steps: ["Cook the rice"],
+  photoUrl: "",
 };
 
 const stamp = Date.now();
@@ -53,6 +60,14 @@ beforeAll(async () => {
     .send({ fullName: "Category Test", email, password });
   token = res.body.token;
   userId = (await prisma.user.findUniqueOrThrow({ where: { email } })).id;
+
+  // Every recipe needs a photo, so the test user uploads one to reuse.
+  const photo = await request(app)
+    .post("/api/photos")
+    .set(as(token))
+    .set("Content-Type", "image/png")
+    .send(image);
+  baseRecipe.photoUrl = photo.body.url;
 
   // Our own test categories, so we do not depend on what the seed contains.
   cuisineName = `Testland ${stamp}`;
@@ -121,12 +136,14 @@ afterAll(async () => {
       ],
     },
   });
+  await prisma.photo.deleteMany({ where: { recipeId: { in: recipeIds } } });
   await prisma.ingredient.deleteMany({
     where: { recipeId: { in: recipeIds } },
   });
   await prisma.step.deleteMany({ where: { recipeId: { in: recipeIds } } });
   await prisma.recipe.deleteMany({ where: { id: { in: recipeIds } } });
   await prisma.category.deleteMany({ where: { id: { in: categoryIds } } });
+  // Deleting the user also deletes the uploaded test photo.
   await prisma.user.deleteMany({ where: { id: userId } });
   await prisma.$disconnect();
 });
@@ -177,7 +194,7 @@ describe("GET /api/categories", () => {
     const tile = tiles.meal.find((t) => t.name === mealName);
 
     expect(tile).toBeDefined();
-    // Our test recipes have no photo, so the photo is an empty string.
+    // Recipes made straight in the database have no photo, so it is an empty string.
     expect(typeof tile?.photo).toBe("string");
   });
 
@@ -260,7 +277,11 @@ describe("POST /api/recipes with categories", () => {
   });
 
   it("rejects a cuisine id that does not exist", async () => {
-    const res = await send({ ...baseRecipe, cuisineId: missingId });
+    const res = await send({
+      ...baseRecipe,
+      cuisineId: missingId,
+      categoryIds: [mealId],
+    });
     expect(res.status).toBe(400);
   });
 
@@ -282,9 +303,22 @@ describe("POST /api/recipes with categories", () => {
     expect(res.status).toBe(400);
   });
 
-  it("allows an empty list of categories", async () => {
+  it("rejects an empty list of categories, because a meal type is required", async () => {
     const res = await send({ ...baseRecipe, cuisineId, categoryIds: [] });
-    expect(res.status).toBe(201);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/meal/i);
+  });
+
+  it("rejects categories that have no meal type", async () => {
+    const res = await send({
+      ...baseRecipe,
+      cuisineId,
+      categoryIds: [foodTypeId, preferenceId],
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/meal/i);
   });
 
   it("stores a category once even if it is sent twice", async () => {
