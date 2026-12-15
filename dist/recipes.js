@@ -1,10 +1,5 @@
-const recipes = [];
 import { API_BASE_URL } from "./api.js";
 export { API_BASE_URL };
-// Replace the return below with an API request when the backend is ready.
-//export async function getRecipes(): Promise<Recipe[]> {
-//  return recipes;
-//}
 export async function getRecipes(filter = {}) {
     const params = new URLSearchParams();
     if (filter.category)
