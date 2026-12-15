@@ -2,14 +2,14 @@
 
 **Global Cuisine** is a recipe sharing web application where people can discover dishes from around the world, share their own recipes, and save the ones they love. It was built by a team of four for the **COM619 DevOps** module at Solent University, with a focus on agile teamwork, a Git workflow, continuous integration and delivery, and monitoring.
 
-|                         |                                                    |
-| ----------------------- | -------------------------------------------------- |
-| **Live app (frontend)** | Coming soon, link added when deployed              |
-| **Live API**            | https://global-cuisine-api.onrender.com/api/health |
-| **Project board**       | Add link here                                      |
-| **Licence**             | Apache License 2.0                                 |
+|                         |                                                                 |
+| ----------------------- | --------------------------------------------------------------- |
+| **Live app (frontend)** | https://global-cuisine-hub.netlify.app                          |
+| **Live API**            | https://global-cuisine-api-production.up.railway.app/api/health |
+| **Project board**       | Add link here                                                   |
+| **Licence**             | Apache License 2.0                                              |
 
-The API is hosted on a free Render plan, so the first request after a quiet period can take up to a minute while the server wakes up.
+The frontend is hosted on Netlify, the API on Railway and the database on Neon, so one provider having a problem does not take down the whole project.
 
 ---
 
@@ -17,7 +17,7 @@ The API is hosted on a free Render plan, so the first request after a quiet peri
 
 | Name              | Main responsibility                                                                                                   |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Badreddine (Badr) | Backend, database and CI, connect the backend to the frontend                                                                                              |
+| Badreddine (Badr) | Backend, database and CI, connecting the backend to the frontend                                                      |
 | Jake              | Early frontend                                                                                                        |
 | Michael           | Add here                                                                                                              |
 | Kenny (Bello)     | Login and profile, categories, photo uploads, recipe editing, popular recipes, card design, deployment and monitoring |
@@ -36,35 +36,36 @@ The API is hosted on a free Render plan, so the first request after a quiet peri
 
 ### Signed in users
 
-| Feature                                           | Status |
-| ------------------------------------------------- | ------ |
-| Log in and log out                                | Done   |
-| Upload a profile picture                          | Done   |
-| Update profile                                    | Done   |
-| Global preferences (dark mode, units)             | Done   |
-| Create recipes with steps, ingredients and photos | Done   |
-| Edit and delete own recipes                       | Done   |
-| Private or public recipes                         | Done   |
-| Like and favourite recipes                        | Done   |
-| Comment on recipes                                | Done   |
-| Popular recipes on the home page                  | Done   |
+| Feature                                                                       | Status |
+| ----------------------------------------------------------------------------- | ------ |
+| Log in and log out                                                            | Done   |
+| Upload a profile picture                                                      | Done   |
+| Update profile                                                                | Done   |
+| Global preferences (dark mode, units)                                         | Done   |
+| Create recipes (every field is required, ingredient amount and unit optional) | Done   |
+| Edit and delete own recipes                                                   | Done   |
+| Private or public recipes                                                     | Done   |
+| Like and favourite recipes                                                    | Done   |
+| Comment on recipes                                                            | Done   |
+| Popular recipes on the home page                                              | Done   |
 
 ### DevOps
 
-| Practice                                                      | Status                                     |
-| ------------------------------------------------------------- | ------------------------------------------ |
-| Shared GitHub repository                                      | Done                                       |
-| Apache 2.0 licence                                            | Done                                       |
-| Kanban board and three sprints                                | Done, see the project board                |
-| Branches and pull requests                                    | Done, work is merged through pull requests |
-| CI pipeline with GitHub Actions (build and tests)             | Done                                       |
-| Linting and coverage report in CI                             | In progress                                |
-| Unit and integration tests                                    | Done                                       |
-| Acceptance tests                                              | In progress                                |
-| Backend deployment (Render)                                   | Done                                       |
-| Frontend deployment                                           | In progress                                |
-| Monitoring (scheduled health checks, Render logs and metrics) | Done                                       |
-| Contribution guide (CONTRIBUTING.md)                          | Not started                                |
+| Practice                                                          | Status                                                                 |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Shared GitHub repository                                          | Done                                                                   |
+| Apache 2.0 licence                                                | Done                                                                   |
+| Kanban board and three sprints                                    | Done, see the project board                                            |
+| Branches and pull requests                                        | Done, work is merged through pull requests                             |
+| CI pipeline with GitHub Actions (build and tests)                 | Done                                                                   |
+| Linting and coverage report in CI                                 | In progress                                                            |
+| Unit and integration tests                                        | Done                                                                   |
+| Acceptance tests                                                  | In progress                                                            |
+| Backend deployment (Railway)                                      | Done                                                                   |
+| Frontend deployment (Netlify)                                     | Done                                                                   |
+| Automatic deployment on every push                                | In progress, deploys are manual for now, GitHub Pages workflow planned |
+| Monitoring (GitHub Action, UptimeRobot, Railway logs and metrics) | Done                                                                   |
+| Contribution guide (CONTRIBUTING.md)                              | Not started                                                            |
 
 ---
 
@@ -78,8 +79,8 @@ The API is hosted on a free Render plan, so the first request after a quiet peri
 | Database toolkit  | Prisma ORM 7                                |
 | Login             | bcrypt password hashing and JSON Web Tokens |
 | Tests             | Vitest and supertest                        |
-| CI and monitoring | GitHub Actions                              |
-| Hosting           | Render                                      |
+| CI and monitoring | GitHub Actions and UptimeRobot              |
+| Hosting           | Railway (API), Netlify (frontend)           |
 
 ---
 
@@ -95,6 +96,7 @@ COM619-Assessment/
 ├── dist/                            compiled frontend JavaScript
 ├── tests/                           frontend tests
 ├── server/                          backend and database (see server/README.md)
+├── deploy-site.sh                   collects the public frontend files for Netlify
 ├── .github/workflows/               CI and monitoring
 ├── LICENSE                          Apache License 2.0
 └── README.md                        this file
@@ -176,10 +178,14 @@ cd .. && npm test           # frontend tests
 
 ## Deployment and monitoring
 
-- **Backend:** a Render web service built from the `server` folder (`npm ci --include=dev && npm run build`, then `npm start`). Its settings are environment variables: `DATABASE_URL`, `JWT_SECRET`, `NODE_VERSION` and `FRONTEND_ORIGIN` (the address of the frontend, which the API allows through CORS).
-- **Frontend:** a static site built from the repo root with `npm run build`.
+- **Backend:** a Railway service built from the `server` folder (build runs `prisma generate` and `tsc`, start runs `npm start`). It is deployed with the Railway command line tool (`railway up` from inside `server/`). Its settings are environment variables: `DATABASE_URL`, `JWT_SECRET`, `PORT` and `FRONTEND_ORIGIN` (the address of the frontend, which the API allows through CORS).
+- **Frontend:** a static site on Netlify. Run `sh deploy-site.sh` in the repo root. It builds the project and copies only the public files into `site-deploy/`, which is then uploaded to Netlify. Nothing from `server/` is ever published.
+- **Hosting history:** the first deployment used Render. Render suspended the account automatically on 15 December, so the backend moved to Railway and the frontend to Netlify. The database on Neon was not affected.
 - **Security basics:** passwords are hashed, logins use signed tokens, every write route checks who owns the data, uploads are limited to 1 MB images, and the API has a rate limit (stricter on login and sign up).
-- **Monitoring:** a GitHub Action (`monitor.yml`) calls the live API every 10 minutes and fails if it is down. It prints the status code and response time into the run log. Render's own Logs and Metrics tabs show server output and usage.
+- **Monitoring:**
+  - A GitHub Action (`monitor.yml`) checks the API health page, the popular recipes endpoint and the frontend every 10 minutes, and fails if any is down. It prints the status code and response time into the run log.
+  - UptimeRobot checks the API health page and the frontend every 5 minutes and records uptime and response times.
+  - Railway's own Logs and Metrics tabs show server output and usage.
 
 ---
 
@@ -189,7 +195,7 @@ cd .. && npm test           # frontend tests
 - **Board:** tasks live on the project board, moving from Backlog to Done.
 - **Branches:** work is done on its own branch and merged into `main` through a pull request.
 - **Checks:** GitHub Actions builds the project and runs the tests on every push and pull request.
-- **Database changes:** the schema is changed through Prisma migrations. See [server/README.md](server/README.md#9-day-to-day-workflows).
+- **Database changes:** the schema is changed through Prisma migrations. See [server/README.md](server/README.md).
 
 ---
 
@@ -235,15 +241,18 @@ Recipe photos come from [Pixabay](https://pixabay.com/) and Wikimedia Commons. T
 - **9 December 2026:** photo uploads for recipes and profile pictures, editing own recipes, popular recipes, a responsive recipe card grid, and login and API rate limits.
 - **10 December 2026:** deployed the backend on Render.
 - **11 December 2026:** added the scheduled monitoring check and renamed the licence file so GitHub recognises it.
+- **14 December 2026:** made every recipe field required on both the form and the API, with updated tests, and removed the placeholder Google and Facebook buttons that Chrome treated as suspicious.
+- **15 December 2026:** Render suspended the account, so the backend moved to Railway and the frontend to Netlify. Added UptimeRobot monitoring and updated the GitHub monitoring workflow.
 
 ---
 
 ## Next steps
 
-- Deploy the frontend and add the live link at the top of this file.
 - Add linting and a coverage report to the CI pipeline.
 - Add acceptance tests for the main user flows.
+- Automatic frontend deployment with a GitHub Pages workflow.
 - Write `CONTRIBUTING.md`.
+- Split the repository into `client/` and `server/` folders.
 
 ---
 
