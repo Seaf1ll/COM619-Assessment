@@ -58,7 +58,7 @@ The frontend is hosted on Netlify, the API on Railway and the database on Neon, 
 | Kanban board and three sprints                                    | Done, see the project board                                            |
 | Branches and pull requests                                        | Done, work is merged through pull requests                             |
 | CI pipeline with GitHub Actions (build and tests)                 | Done                                                                   |
-| Linting and coverage report in CI                                 | In progress                                                            |
+| Linting and coverage report in CI                                 | Done                                                                   |
 | Unit and integration tests                                        | Done                                                                   |
 | Acceptance tests                                                  | In progress                                                            |
 | Backend deployment (Railway)                                      | Done                                                                   |
@@ -248,7 +248,6 @@ Recipe photos come from [Pixabay](https://pixabay.com/) and Wikimedia Commons. T
 
 ## Next steps
 
-- Add linting and a coverage report to the CI pipeline.
 - Add acceptance tests for the main user flows.
 - Automatic frontend deployment with a GitHub Pages workflow.
 - Write `CONTRIBUTING.md`.
