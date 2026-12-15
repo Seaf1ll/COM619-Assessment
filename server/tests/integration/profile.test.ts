@@ -10,7 +10,6 @@ const otherEmail = `profile-other-${stamp}@example.com`;
 const password = "password123";
 
 let meToken = "";
-let otherToken = "";
 let meId = 0;
 let otherId = 0;
 let myPublicId = 0;
@@ -46,7 +45,6 @@ beforeAll(async () => {
   const other = await register("Profile Other", otherEmail);
   meToken = me.token;
   meId = me.id;
-  otherToken = other.token;
   otherId = other.id;
 
   myPublicId = (

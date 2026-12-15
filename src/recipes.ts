@@ -1,3 +1,6 @@
+import { API_BASE_URL } from "./api.js";
+export { API_BASE_URL };
+
 export interface Recipe {
   id: number;
   cuisine: string;
@@ -6,16 +9,6 @@ export interface Recipe {
   minutes: number;
   likes: number;
 }
-
-const recipes: Recipe[] = [];
-
-import { API_BASE_URL } from "./api.js";
-export { API_BASE_URL };
-
-// Replace the return below with an API request when the backend is ready.
-//export async function getRecipes(): Promise<Recipe[]> {
-//  return recipes;
-//}
 
 export async function getRecipes(
   filter: { category?: string; type?: string; name?: string } = {},
