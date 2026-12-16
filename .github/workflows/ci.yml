@@ -18,6 +18,33 @@ jobs:
       - name: Check the code with ESLint
         run: npm run lint
 
+  # Looks through the code and the Git history for passwords and keys
+  # that still work. Only verified (live) secrets make the job fail.
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Scan for leaked secrets with TruffleHog
+        uses: trufflesecurity/trufflehog@main
+        with:
+          extra_args: --only-verified
+
+  # Checks the packages we depend on for known security problems.
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Check the frontend packages
+        run: npm audit --omit=dev --audit-level=high
+      - name: Check the backend packages
+        run: npm audit --omit=dev --audit-level=critical
+        working-directory: server
+
   frontend:
     runs-on: ubuntu-latest
     steps:
