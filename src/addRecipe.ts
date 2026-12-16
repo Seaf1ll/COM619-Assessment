@@ -9,6 +9,14 @@ import {
   type NewRecipe,
   type RecipeDetail,
 } from "./api.js";
+// NEW: the saved metric or imperial setting
+import {
+  fetchPreferences,
+  localPreferences,
+  rememberLocally,
+  type Preferences,
+} from "./preferences.js";
+import { exampleUnit, unitOptions } from "./units.js";
 
 // Only signed in people can add recipes.
 if (!getUser()) {
@@ -29,6 +37,7 @@ const errorBox = document.querySelector<HTMLElement>("#form-error")!;
 const photoInput = document.querySelector<HTMLInputElement>("#photo")!;
 const photoPreview =
   document.querySelector<HTMLImageElement>("#photo-preview")!;
+const unitList = document.querySelector<HTMLDataListElement>("#units")!;
 const submitButton = form.querySelector<HTMLButtonElement>(
   "button[type='submit']",
 )!;
@@ -38,11 +47,31 @@ let busy = false;
 // True when an edited recipe already has a photo, so a new one is not needed.
 let hasExistingPhoto = false;
 
+// NEW: the unit system this person chose in Settings (this device's value first).
+let currentUnits: Preferences["units"] = localPreferences().units;
+
 const categoryTitles = {
   meal: "Meal type (choose at least one)",
   foodType: "Food type",
   preference: "Preference",
 } as const;
+
+// NEW: fill the unit suggestions to match the chosen system.
+function applyUnits(units: Preferences["units"]): void {
+  currentUnits = units;
+  unitList.replaceChildren(
+    ...unitOptions(units).map((name) => {
+      const option = document.createElement("option");
+      option.value = name;
+      return option;
+    }),
+  );
+  ingredientRows
+    .querySelectorAll<HTMLInputElement>(".ing-unit")
+    .forEach((box) => {
+      box.placeholder = exampleUnit(units);
+    });
+}
 
 function input(
   className: string,
@@ -84,7 +113,7 @@ function addIngredientRow(item?: {
   quantity.step = "any";
   quantity.setAttribute("aria-label", "Amount");
 
-  const unit = input("ing-unit", "g");
+  const unit = input("ing-unit", exampleUnit(currentUnits));
   unit.setAttribute("list", "units");
   unit.setAttribute("aria-label", "Unit");
 
@@ -305,6 +334,16 @@ document
 // Start with a few empty rows.
 for (let i = 0; i < 3; i++) addIngredientRow();
 for (let i = 0; i < 2; i++) addStepRow();
+
+// NEW: show this device's unit system now, then the account's once it arrives.
+applyUnits(currentUnits);
+if (getUser()) {
+  fetchPreferences().then((prefs) => {
+    if (!prefs) return;
+    rememberLocally(prefs);
+    applyUnits(prefs.units);
+  });
+}
 
 // The category boxes must exist before an edited recipe can tick them.
 void (async () => {
