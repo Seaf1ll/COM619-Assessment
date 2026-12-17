@@ -8,21 +8,15 @@ afterEach(() => {
 
 describe("photoSrc", () => {
   it("adds the server address to an uploaded photo", () => {
-    expect(photoSrc("/api/photos/5")).toBe(
-      "http://localhost:3000/api/photos/5",
-    );
+    expect(photoSrc("/api/photos/5")).toBe("http://localhost:3000/api/photos/5");
   });
 
   it("leaves old photo paths alone", () => {
-    expect(photoSrc("assets/recipes/pad-thai.jpg")).toBe(
-      "assets/recipes/pad-thai.jpg",
-    );
+    expect(photoSrc("assets/recipes/pad-thai.jpg")).toBe("assets/recipes/pad-thai.jpg");
   });
 
   it("leaves full web links alone", () => {
-    expect(photoSrc("https://example.com/dish.jpg")).toBe(
-      "https://example.com/dish.jpg",
-    );
+    expect(photoSrc("https://example.com/dish.jpg")).toBe("https://example.com/dish.jpg");
   });
 });
 

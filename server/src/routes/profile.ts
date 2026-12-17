@@ -68,10 +68,7 @@ router.get("/me/favourites", requireAuth, async (_req, res) => {
 // PUT /api/users/me -> change your name and bio
 router.put("/me", requireAuth, async (req, res) => {
   const userId = res.locals.userId as number;
-  const displayName =
-    typeof req.body?.displayName === "string"
-      ? req.body.displayName.trim()
-      : "";
+  const displayName = typeof req.body?.displayName === "string" ? req.body.displayName.trim() : "";
   const bio = req.body?.bio;
   const avatarUrl = req.body?.avatarUrl;
 
@@ -79,11 +76,7 @@ router.put("/me", requireAuth, async (req, res) => {
     res.status(400).json({ error: "Your name must be 1 to 50 characters" });
     return;
   }
-  if (
-    bio !== undefined &&
-    bio !== null &&
-    (typeof bio !== "string" || bio.length > 500)
-  ) {
+  if (bio !== undefined && bio !== null && (typeof bio !== "string" || bio.length > 500)) {
     res.status(400).json({ error: "Your bio can be up to 500 characters" });
     return;
   }
@@ -91,10 +84,7 @@ router.put("/me", requireAuth, async (req, res) => {
   // A new profile photo must be one this user uploaded through /api/photos.
   let cleanAvatarUrl: string | undefined;
   if (avatarUrl !== undefined && avatarUrl !== null) {
-    const match =
-      typeof avatarUrl === "string"
-        ? /^\/api\/photos\/(\d+)$/.exec(avatarUrl)
-        : null;
+    const match = typeof avatarUrl === "string" ? /^\/api\/photos\/(\d+)$/.exec(avatarUrl) : null;
     const upload = match
       ? await prisma.upload.findFirst({
           where: { id: Number(match[1]), userId },

@@ -24,9 +24,7 @@ if (!getUser()) {
 }
 
 // addRecipe.html?edit=12 means: change recipe 12 instead of making a new one.
-const editParam = Number(
-  new URLSearchParams(window.location.search).get("edit"),
-);
+const editParam = Number(new URLSearchParams(window.location.search).get("edit"));
 const editId = Number.isInteger(editParam) && editParam > 0 ? editParam : null;
 
 const form = document.querySelector<HTMLFormElement>("#recipe-form")!;
@@ -35,12 +33,9 @@ const stepRows = document.querySelector<HTMLElement>("#step-rows")!;
 const categoryBox = document.querySelector<HTMLElement>("#category-options")!;
 const errorBox = document.querySelector<HTMLElement>("#form-error")!;
 const photoInput = document.querySelector<HTMLInputElement>("#photo")!;
-const photoPreview =
-  document.querySelector<HTMLImageElement>("#photo-preview")!;
+const photoPreview = document.querySelector<HTMLImageElement>("#photo-preview")!;
 const unitList = document.querySelector<HTMLDataListElement>("#units")!;
-const submitButton = form.querySelector<HTMLButtonElement>(
-  "button[type='submit']",
-)!;
+const submitButton = form.querySelector<HTMLButtonElement>("button[type='submit']")!;
 const submitLabel = editId ? "Save Changes" : "Publish Recipe";
 let busy = false;
 
@@ -66,18 +61,12 @@ function applyUnits(units: Preferences["units"]): void {
       return option;
     }),
   );
-  ingredientRows
-    .querySelectorAll<HTMLInputElement>(".ing-unit")
-    .forEach((box) => {
-      box.placeholder = exampleUnit(units);
-    });
+  ingredientRows.querySelectorAll<HTMLInputElement>(".ing-unit").forEach((box) => {
+    box.placeholder = exampleUnit(units);
+  });
 }
 
-function input(
-  className: string,
-  placeholder: string,
-  type = "text",
-): HTMLInputElement {
+function input(className: string, placeholder: string, type = "text"): HTMLInputElement {
   const node = document.createElement("input");
   node.className = className;
   node.type = type;
@@ -85,10 +74,7 @@ function input(
   return node;
 }
 
-function removeButton(
-  row: HTMLElement,
-  container: HTMLElement,
-): HTMLButtonElement {
+function removeButton(row: HTMLElement, container: HTMLElement): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "row-remove";
@@ -178,38 +164,28 @@ async function loadCategoryOptions(): Promise<void> {
       categoryBox.append(group);
     }
   } catch {
-    categoryBox.textContent =
-      "Categories could not be loaded. Please refresh the page.";
+    categoryBox.textContent = "Categories could not be loaded. Please refresh the page.";
   }
 }
 
 // Edit mode: put the saved recipe into the form.
 function fillForm(recipe: RecipeDetail): void {
   form.querySelector<HTMLInputElement>("#name")!.value = recipe.name;
-  form.querySelector<HTMLTextAreaElement>("#description")!.value =
-    recipe.description ?? "";
-  form.querySelector<HTMLInputElement>("#minutes")!.value = String(
-    recipe.minutes,
-  );
+  form.querySelector<HTMLTextAreaElement>("#description")!.value = recipe.description ?? "";
+  form.querySelector<HTMLInputElement>("#minutes")!.value = String(recipe.minutes);
   form.querySelector<HTMLInputElement>(
     `input[name='privacy'][value='${recipe.isPublic ? "public" : "private"}']`,
   )!.checked = true;
 
   const cuisine = recipe.categories.find((c) => c.type === "cuisine");
   if (cuisine) {
-    form.querySelector<HTMLSelectElement>("#cuisine")!.value = String(
-      cuisine.id,
-    );
+    form.querySelector<HTMLSelectElement>("#cuisine")!.value = String(cuisine.id);
   }
 
-  const tickedIds = recipe.categories
-    .filter((c) => c.type !== "cuisine")
-    .map((c) => String(c.id));
-  form
-    .querySelectorAll<HTMLInputElement>("input[name='category']")
-    .forEach((box) => {
-      box.checked = tickedIds.includes(box.value);
-    });
+  const tickedIds = recipe.categories.filter((c) => c.type !== "cuisine").map((c) => String(c.id));
+  form.querySelectorAll<HTMLInputElement>("input[name='category']").forEach((box) => {
+    box.checked = tickedIds.includes(box.value);
+  });
 
   ingredientRows.replaceChildren();
   recipe.ingredients.forEach((item) => addIngredientRow(item));
@@ -247,8 +223,7 @@ async function startEditing(id: number): Promise<void> {
     }
     fillForm(recipe);
   } catch (error) {
-    errorBox.textContent =
-      error instanceof Error ? error.message : "Could not load the recipe.";
+    errorBox.textContent = error instanceof Error ? error.message : "Could not load the recipe.";
     submitButton.disabled = true;
   }
 }
@@ -256,13 +231,9 @@ async function startEditing(id: number): Promise<void> {
 function collect(): NewRecipe {
   const data = new FormData(form);
 
-  const ingredients = [
-    ...ingredientRows.querySelectorAll<HTMLElement>(".ingredient-row"),
-  ]
+  const ingredients = [...ingredientRows.querySelectorAll<HTMLElement>(".ingredient-row")]
     .map((row) => {
-      const quantityText = row
-        .querySelector<HTMLInputElement>(".ing-quantity")!
-        .value.trim();
+      const quantityText = row.querySelector<HTMLInputElement>(".ing-quantity")!.value.trim();
       const quantity = quantityText === "" ? null : Number(quantityText);
       return {
         name: row.querySelector<HTMLInputElement>(".ing-name")!.value.trim(),
@@ -272,16 +243,12 @@ function collect(): NewRecipe {
     })
     .filter((item) => item.name);
 
-  const steps = [
-    ...stepRows.querySelectorAll<HTMLTextAreaElement>(".step-text"),
-  ]
+  const steps = [...stepRows.querySelectorAll<HTMLTextAreaElement>(".step-text")]
     .map((text) => text.value.trim())
     .filter(Boolean);
 
   const categoryIds = [
-    ...form.querySelectorAll<HTMLInputElement>(
-      "input[name='category']:checked",
-    ),
+    ...form.querySelectorAll<HTMLInputElement>("input[name='category']:checked"),
   ].map((box) => Number(box.value));
 
   return {
@@ -298,38 +265,27 @@ function collect(): NewRecipe {
 
 // True when at least one meal type (Breakfast, Lunch...) is ticked.
 function hasMealType(): boolean {
-  return (
-    form.querySelector("input[name='category'][data-type='meal']:checked") !==
-    null
-  );
+  return form.querySelector("input[name='category'][data-type='meal']:checked") !== null;
 }
 
 // Same rules as the server, so people get a clear message before sending.
 function check(recipe: NewRecipe): string | null {
   if (!recipe.name) return "Give your recipe a title.";
   if (!recipe.description) return "Add a short description.";
-  if (recipe.description.length > 500)
-    return "The description can be up to 500 characters.";
-  if (!Number.isInteger(recipe.cuisineId) || recipe.cuisineId < 1)
-    return "Choose a cuisine.";
+  if (recipe.description.length > 500) return "The description can be up to 500 characters.";
+  if (!Number.isInteger(recipe.cuisineId) || recipe.cuisineId < 1) return "Choose a cuisine.";
   if (!Number.isInteger(recipe.minutes) || recipe.minutes < 1) {
     return "Enter the total time as a whole number of minutes.";
   }
-  if (!hasMealType())
-    return "Choose at least one meal type, such as Breakfast or Dinner.";
-  if (!photoInput.files?.[0] && !hasExistingPhoto)
-    return "Add a photo of your dish.";
+  if (!hasMealType()) return "Choose at least one meal type, such as Breakfast or Dinner.";
+  if (!photoInput.files?.[0] && !hasExistingPhoto) return "Add a photo of your dish.";
   if (recipe.ingredients.length === 0) return "Add at least one ingredient.";
   if (recipe.steps.length === 0) return "Add at least one step.";
   return null;
 }
 
-document
-  .querySelector("#add-ingredient")!
-  .addEventListener("click", () => addIngredientRow());
-document
-  .querySelector("#add-step")!
-  .addEventListener("click", () => addStepRow());
+document.querySelector("#add-ingredient")!.addEventListener("click", () => addIngredientRow());
+document.querySelector("#add-step")!.addEventListener("click", () => addStepRow());
 
 // Start with a few empty rows.
 for (let i = 0; i < 3; i++) addIngredientRow();
@@ -361,8 +317,7 @@ photoInput.addEventListener("change", () => {
     return;
   }
   if (file.size > 1024 * 1024) {
-    errorBox.textContent =
-      "That photo is over 1 MB. Please choose a smaller one.";
+    errorBox.textContent = "That photo is over 1 MB. Please choose a smaller one.";
     photoInput.value = "";
     photoPreview.hidden = !hasExistingPhoto;
     return;
@@ -399,8 +354,7 @@ form.addEventListener("submit", async (event) => {
       window.location.href = `recipeDetails.html?id=${created.id}`;
     }
   } catch (error) {
-    errorBox.textContent =
-      error instanceof Error ? error.message : "Could not save the recipe";
+    errorBox.textContent = error instanceof Error ? error.message : "Could not save the recipe";
     busy = false;
     submitButton.disabled = false;
     submitButton.textContent = submitLabel;

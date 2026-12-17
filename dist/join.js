@@ -30,8 +30,7 @@ form.addEventListener("submit", async (event) => {
         window.location.href = "index.html";
     }
     catch (error) {
-        errorBox.textContent =
-            error instanceof Error ? error.message : "Could not create account";
+        errorBox.textContent = error instanceof Error ? error.message : "Could not create account";
     }
     finally {
         busy = false;

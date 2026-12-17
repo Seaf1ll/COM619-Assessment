@@ -99,9 +99,7 @@ describe("login page", () => {
     fill(form, { email: "ada@example.com", password: "wrong" });
     submit(form);
 
-    await vi.waitFor(() =>
-      expect(error.textContent).toBe("Invalid email or password"),
-    );
+    await vi.waitFor(() => expect(error.textContent).toBe("Invalid email or password"));
     expect(api.saveSession).not.toHaveBeenCalled();
     expect(fakeLocation.href).toBe("");
   });
@@ -182,11 +180,7 @@ describe("join page", () => {
 
     await vi.waitFor(() => expect(fakeLocation.href).toBe("index.html"));
     // Name and email are trimmed, the password is sent as typed.
-    expect(api.register).toHaveBeenCalledWith(
-      "Ada Lovelace",
-      "ada@example.com",
-      "password123",
-    );
+    expect(api.register).toHaveBeenCalledWith("Ada Lovelace", "ada@example.com", "password123");
     expect(api.saveSession).toHaveBeenCalledWith(result);
   });
 
@@ -197,9 +191,7 @@ describe("join page", () => {
     fill(form, valid);
     submit(form);
 
-    await vi.waitFor(() =>
-      expect(error.textContent).toBe("Email already registered"),
-    );
+    await vi.waitFor(() => expect(error.textContent).toBe("Email already registered"));
     expect(api.saveSession).not.toHaveBeenCalled();
   });
 

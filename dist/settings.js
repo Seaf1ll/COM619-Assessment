@@ -46,13 +46,10 @@ form.addEventListener("submit", async (event) => {
     try {
         const where = await savePreferences(prefs);
         successBox.textContent =
-            where === "account"
-                ? "Saved to your account."
-                : "Saved on this device.";
+            where === "account" ? "Saved to your account." : "Saved on this device.";
     }
     catch (error) {
-        errorBox.textContent =
-            error instanceof Error ? error.message : "Could not save your settings";
+        errorBox.textContent = error instanceof Error ? error.message : "Could not save your settings";
     }
     finally {
         submitButton.disabled = false;

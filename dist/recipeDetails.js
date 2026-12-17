@@ -104,9 +104,7 @@ function render(recipe) {
         }
         catch (error) {
             actionError.textContent =
-                error instanceof Error
-                    ? error.message
-                    : "Could not update the favourite";
+                error instanceof Error ? error.message : "Could not update the favourite";
         }
         finally {
             favourite.disabled = false;
@@ -132,9 +130,7 @@ function render(recipe) {
             }
             catch (error) {
                 actionError.textContent =
-                    error instanceof Error
-                        ? error.message
-                        : "Could not delete the recipe";
+                    error instanceof Error ? error.message : "Could not delete the recipe";
                 remove.disabled = false;
             }
         });

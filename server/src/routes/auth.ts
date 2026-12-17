@@ -99,10 +99,7 @@ router.post("/login", async (req, res) => {
 router.post("/logout", async (req, res) => {
   const token = (req.headers.authorization ?? "").replace("Bearer ", "");
   try {
-    const payload = jwt.verify(
-      token,
-      process.env.JWT_SECRET as string,
-    ) as jwt.JwtPayload;
+    const payload = jwt.verify(token, process.env.JWT_SECRET as string) as jwt.JwtPayload;
     if (payload.jti && payload.exp) {
       await prisma.revokedToken.create({
         data: { tokenId: payload.jti, expiresAt: new Date(payload.exp * 1000) },

@@ -10,16 +10,13 @@ const router = Router();
 // GET /api/recipes?category=Nigerian            -> one cuisine (old way, still works)
 // GET /api/recipes?type=meal&name=Lunch         -> one category
 router.get("/", async (req, res) => {
-  const category =
-    typeof req.query.category === "string" ? req.query.category : undefined;
+  const category = typeof req.query.category === "string" ? req.query.category : undefined;
   const type = typeof req.query.type === "string" ? req.query.type : undefined;
   const name = typeof req.query.name === "string" ? req.query.name : undefined;
 
   const validTypes = ["cuisine", "meal", "foodType", "preference"] as const;
   const filterByCategory =
-    type !== undefined &&
-    name !== undefined &&
-    (validTypes as readonly string[]).includes(type);
+    type !== undefined && name !== undefined && (validTypes as readonly string[]).includes(type);
 
   const rows = await prisma.recipe.findMany({
     where: {
@@ -61,10 +58,7 @@ router.get("/popular", async (_req, res) => {
     r._count.likes + r._count.favourites + r._count.comments;
 
   const top = rows
-    .sort(
-      (a, b) =>
-        score(b) - score(a) || b.createdAt.getTime() - a.createdAt.getTime(),
-    )
+    .sort((a, b) => score(b) - score(a) || b.createdAt.getTime() - a.createdAt.getTime())
     .slice(0, 8);
 
   res.json(top.map(toRecipeSummary));
@@ -166,20 +160,15 @@ async function readRecipe(body: any, userId: number, hasPhoto = false) {
   } = body ?? {};
 
   const cleanName = typeof name === "string" ? name.trim() : "";
-  const cleanDescription =
-    typeof description === "string" ? description.trim() : "";
+  const cleanDescription = typeof description === "string" ? description.trim() : "";
 
   const cleanIngredients = (Array.isArray(ingredients) ? ingredients : [])
     .map((item: any) => ({
       name: typeof item?.name === "string" ? item.name.trim() : "",
       quantity:
-        typeof item?.quantity === "number" && Number.isFinite(item.quantity)
-          ? item.quantity
-          : null,
+        typeof item?.quantity === "number" && Number.isFinite(item.quantity) ? item.quantity : null,
       unit:
-        typeof item?.unit === "string" && item.unit.trim()
-          ? item.unit.trim().slice(0, 20)
-          : null,
+        typeof item?.unit === "string" && item.unit.trim() ? item.unit.trim().slice(0, 20) : null,
     }))
     .filter((item) => item.name)
     .map((item, index) => ({ ...item, position: index + 1 }));
@@ -233,12 +222,10 @@ async function readRecipe(body: any, userId: number, hasPhoto = false) {
     problems.push("Time must be a whole number of minutes");
   }
   if (typeof isPublic !== "boolean") problems.push("Choose public or private");
-  if (!others.some((c) => c.type === "meal"))
-    problems.push("Choose at least one meal type");
+  if (!others.some((c) => c.type === "meal")) problems.push("Choose at least one meal type");
   if (!cleanPhotoUrl && !hasPhoto && !problems.some((p) => p.includes("photo")))
     problems.push("Add a photo of the dish");
-  if (cleanIngredients.length === 0)
-    problems.push("Add at least one ingredient");
+  if (cleanIngredients.length === 0) problems.push("Add at least one ingredient");
   if (cleanSteps.length === 0) problems.push("Add at least one step");
 
   if (problems.length > 0 || !cuisine) {
@@ -281,9 +268,7 @@ router.post("/", requireAuth, async (req, res) => {
       isPublic: r.isPublic,
       ingredients: { create: r.ingredients },
       steps: { create: r.steps },
-      photos: r.photoUrl
-        ? { create: { url: r.photoUrl, isThumbnail: true } }
-        : undefined,
+      photos: r.photoUrl ? { create: { url: r.photoUrl, isThumbnail: true } } : undefined,
       categories: {
         create: r.categoryIds.map((categoryId) => ({ categoryId })),
       },
@@ -343,9 +328,7 @@ router.put("/:id", requireAuth, async (req, res) => {
         isPublic: r.isPublic,
         ingredients: { create: r.ingredients },
         steps: { create: r.steps },
-        photos: r.photoUrl
-          ? { create: { url: r.photoUrl, isThumbnail: true } }
-          : undefined,
+        photos: r.photoUrl ? { create: { url: r.photoUrl, isThumbnail: true } } : undefined,
         categories: {
           create: r.categoryIds.map((categoryId) => ({ categoryId })),
         },

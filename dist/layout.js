@@ -42,9 +42,7 @@ const footer = document.querySelector("#site-footer");
 if (footer)
     footer.innerHTML = footerHtml;
 const currentPage = window.location.pathname.split("/").pop() || "index.html";
-document
-    .querySelectorAll("#site-header nav a")
-    .forEach((link) => {
+document.querySelectorAll("#site-header nav a").forEach((link) => {
     if (link.getAttribute("href") === currentPage) {
         link.setAttribute("aria-current", "page");
     }

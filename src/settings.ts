@@ -12,9 +12,7 @@ const form = document.querySelector<HTMLFormElement>("#settings-form")!;
 const statusText = document.querySelector<HTMLElement>("#settings-status")!;
 const errorBox = document.querySelector<HTMLElement>("#form-error")!;
 const successBox = document.querySelector<HTMLElement>("#form-success")!;
-const submitButton = form.querySelector<HTMLButtonElement>(
-  "button[type='submit']",
-)!;
+const submitButton = form.querySelector<HTMLButtonElement>("button[type='submit']")!;
 
 const themeChoice = form.elements.namedItem("theme") as RadioNodeList;
 const unitsChoice = form.elements.namedItem("units") as RadioNodeList;
@@ -64,12 +62,9 @@ form.addEventListener("submit", async (event) => {
   try {
     const where = await savePreferences(prefs);
     successBox.textContent =
-      where === "account"
-        ? "Saved to your account."
-        : "Saved on this device.";
+      where === "account" ? "Saved to your account." : "Saved on this device.";
   } catch (error) {
-    errorBox.textContent =
-      error instanceof Error ? error.message : "Could not save your settings";
+    errorBox.textContent = error instanceof Error ? error.message : "Could not save your settings";
   } finally {
     submitButton.disabled = false;
   }

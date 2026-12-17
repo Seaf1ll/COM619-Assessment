@@ -80,17 +80,11 @@ function editForm(): HTMLElement {
       // If a photo was chosen, upload it first and get its address back.
       const file = photo.files?.[0];
       if (file && file.size > 1024 * 1024) {
-        throw new Error(
-          "That photo is over 1 MB. Please choose a smaller one.",
-        );
+        throw new Error("That photo is over 1 MB. Please choose a smaller one.");
       }
       const avatarUrl = file ? await uploadPhoto(file) : undefined;
 
-      const updated = await updateProfile(
-        name.value.trim(),
-        bio.value.trim(),
-        avatarUrl,
-      );
+      const updated = await updateProfile(name.value.trim(), bio.value.trim(), avatarUrl);
       profile = {
         ...current,
         displayName: updated.displayName,
@@ -104,23 +98,12 @@ function editForm(): HTMLElement {
       draw();
     } catch (problem) {
       error.textContent =
-        problem instanceof Error
-          ? problem.message
-          : "Could not save your profile";
+        problem instanceof Error ? problem.message : "Could not save your profile";
       save.disabled = false;
     }
   });
 
-  form.append(
-    nameLabel,
-    name,
-    bioLabel,
-    bio,
-    photoLabel,
-    photo,
-    error,
-    actions,
-  );
+  form.append(nameLabel, name, bioLabel, bio, photoLabel, photo, error, actions);
   return form;
 }
 
@@ -142,11 +125,7 @@ function banner(): HTMLElement {
   const text = el("div", "profile-text");
   text.append(
     el("h1", undefined, current.displayName),
-    el(
-      "p",
-      "profile-bio",
-      current.bio ?? "Add a short bio to tell people about your cooking.",
-    ),
+    el("p", "profile-bio", current.bio ?? "Add a short bio to tell people about your cooking."),
     el(
       "p",
       "profile-stats",
@@ -166,11 +145,7 @@ function tabs(): HTMLElement {
   const bar = el("div", "profile-tabs");
 
   const make = (key: "mine" | "saved", label: string): HTMLButtonElement => {
-    const button = el(
-      "button",
-      key === tab ? "profile-tab active" : "profile-tab",
-      label,
-    );
+    const button = el("button", key === tab ? "profile-tab active" : "profile-tab", label);
     button.type = "button";
     button.addEventListener("click", () => {
       tab = key;
@@ -219,11 +194,7 @@ function card(recipe: RecipeSummary, mode: "mine" | "saved"): HTMLElement {
   );
 
   const actions = el("div", "card-actions");
-  const remove = el(
-    "button",
-    "card-action danger",
-    mode === "mine" ? "Delete" : "Remove",
-  );
+  const remove = el("button", "card-action danger", mode === "mine" ? "Delete" : "Remove");
   remove.type = "button";
   remove.addEventListener("click", async () => {
     const question =

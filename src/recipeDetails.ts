@@ -128,9 +128,7 @@ function render(recipe: RecipeDetail): void {
       recipe.viewer.favourited = favourited;
     } catch (error) {
       actionError.textContent =
-        error instanceof Error
-          ? error.message
-          : "Could not update the favourite";
+        error instanceof Error ? error.message : "Could not update the favourite";
     } finally {
       favourite.disabled = false;
       paintButtons();
@@ -156,9 +154,7 @@ function render(recipe: RecipeDetail): void {
         window.location.href = "profile.html";
       } catch (error) {
         actionError.textContent =
-          error instanceof Error
-            ? error.message
-            : "Could not delete the recipe";
+          error instanceof Error ? error.message : "Could not delete the recipe";
         remove.disabled = false;
       }
     });
@@ -186,9 +182,7 @@ function render(recipe: RecipeDetail): void {
     ingredients.append(el("p", "recipe-empty", "No ingredients added yet."));
   } else {
     const list = el("ul");
-    recipe.ingredients.forEach((item) =>
-      list.append(el("li", undefined, ingredientText(item))),
-    );
+    recipe.ingredients.forEach((item) => list.append(el("li", undefined, ingredientText(item))));
     ingredients.append(list);
   }
 
@@ -198,9 +192,7 @@ function render(recipe: RecipeDetail): void {
     steps.append(el("p", "recipe-empty", "No steps added yet."));
   } else {
     const list = el("ol");
-    recipe.steps.forEach((step) =>
-      list.append(el("li", undefined, step.instruction)),
-    );
+    recipe.steps.forEach((step) => list.append(el("li", undefined, step.instruction)));
     steps.append(list);
   }
 
@@ -292,8 +284,7 @@ async function load(): Promise<void> {
   try {
     render(await getRecipe(id));
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not load the recipe.";
+    const message = error instanceof Error ? error.message : "Could not load the recipe.";
     root.replaceChildren(el("p", "recipe-message", message));
   }
 }

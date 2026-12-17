@@ -4,11 +4,7 @@ import { prisma } from "../lib/prisma";
 
 // Runs before protected routes: only lets the request through with a valid,
 // unexpired, not-logged-out token. Puts the user's id in res.locals.userId.
-export async function requireAuth(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
+export async function requireAuth(req: Request, res: Response, next: NextFunction) {
   const header = req.headers.authorization ?? "";
   if (!header.startsWith("Bearer ")) {
     res.status(401).json({ error: "Please sign in" });
@@ -18,10 +14,7 @@ export async function requireAuth(
 
   let payload: jwt.JwtPayload;
   try {
-    payload = jwt.verify(
-      token,
-      process.env.JWT_SECRET as string,
-    ) as jwt.JwtPayload;
+    payload = jwt.verify(token, process.env.JWT_SECRET as string) as jwt.JwtPayload;
   } catch {
     res.status(401).json({ error: "Your session has expired. Please sign in again" });
     return;

@@ -1,4 +1,3 @@
-
 export interface RecipeRow {
   id: number;
   cuisine: string;

@@ -46,13 +46,11 @@ if (footer) footer.innerHTML = footerHtml;
 
 const currentPage = window.location.pathname.split("/").pop() || "index.html";
 
-document
-  .querySelectorAll<HTMLAnchorElement>("#site-header nav a")
-  .forEach((link) => {
-    if (link.getAttribute("href") === currentPage) {
-      link.setAttribute("aria-current", "page");
-    }
-  });
+document.querySelectorAll<HTMLAnchorElement>("#site-header nav a").forEach((link) => {
+  if (link.getAttribute("href") === currentPage) {
+    link.setAttribute("aria-current", "page");
+  }
+});
 
 // Dark mode: show the saved theme and make the moon/sun button switch it.
 applyTheme(getTheme());
