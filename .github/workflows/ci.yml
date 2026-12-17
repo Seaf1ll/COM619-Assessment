@@ -118,3 +118,50 @@ jobs:
           path: server/coverage
       - name: Check the backend compiles
         run: npm run build
+
+  # Continuous deployment: only runs on main, and only after every check above passed.
+  deploy:
+    needs: [lint, secrets, audit, frontend, backend]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Publish the website to Netlify
+        run: sh deploy-site.sh
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      - name: Publish the API to Railway
+        working-directory: server
+        run: |
+          npm install -g @railway/cli
+          railway up --service global-cuisine-api --ci
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+      - name: Check the live API and website respond
+        run: |
+          curl --fail --silent --retry 12 --retry-delay 10 --retry-all-errors \
+            https://global-cuisine-api-production.up.railway.app/api/health
+          curl --fail --silent --output /dev/null \
+            https://global-cuisine-hub.netlify.app
+
+  # Acceptance tests: a real browser uses the live site after it was deployed.
+  acceptance:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx cypress install
+      - name: Run the Cypress acceptance tests
+        run: npx cypress run --browser chrome
