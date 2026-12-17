@@ -7,11 +7,13 @@
     "watch": "tsc --watch",
     "test": "vitest run",
     "lint": "eslint .",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "cypress": "cypress run --browser chrome"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "cypress": "^16.6.0",
     "eslint": "^10.17.0",
     "jsdom": "^31.0.1",
     "prettier": "^3.10.1",

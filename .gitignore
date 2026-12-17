@@ -4,3 +4,9 @@ coverage/
 
 # Local Netlify folder
 .netlify
+
+cypress/screenshots/
+cypress/videos/
+
+cypress/screenshots/
+cypress/videos/
