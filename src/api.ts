@@ -277,3 +277,7 @@ export async function getCategoryOptions(): Promise<CategoryOptions> {
   if (!response.ok) throw new Error("Could not load the category options");
   return (await response.json()) as CategoryOptions;
 }
+
+export function googleLogin(credential: string) {
+  return postAuth("/auth/google", { credential });
+}

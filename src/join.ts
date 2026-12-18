@@ -1,8 +1,10 @@
 import { register, saveSession } from "./api.js";
+import { setupGoogleButton } from "./google.js";
 
 const form = document.querySelector<HTMLFormElement>("#join-form")!;
 const errorBox = document.querySelector<HTMLElement>("#form-error")!;
 const submitButton = form.querySelector<HTMLButtonElement>("button[type='submit']")!;
+const googleBox = document.querySelector<HTMLElement>("#google-button");
 let busy = false;
 
 function field(name: string): string {
@@ -42,3 +44,5 @@ form.addEventListener("submit", async (event) => {
     submitButton.textContent = "Join Free";
   }
 });
+
+if (googleBox) void setupGoogleButton(googleBox, errorBox, "signup_with");

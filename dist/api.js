@@ -170,3 +170,6 @@ export async function getCategoryOptions() {
         throw new Error("Could not load the category options");
     return (await response.json());
 }
+export function googleLogin(credential) {
+    return postAuth("/auth/google", { credential });
+}
