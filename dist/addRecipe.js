@@ -37,9 +37,7 @@ function applyUnits(units) {
         option.value = name;
         return option;
     }));
-    ingredientRows
-        .querySelectorAll(".ing-unit")
-        .forEach((box) => {
+    ingredientRows.querySelectorAll(".ing-unit").forEach((box) => {
         box.placeholder = exampleUnit(units);
     });
 }
@@ -127,27 +125,21 @@ async function loadCategoryOptions() {
         }
     }
     catch {
-        categoryBox.textContent =
-            "Categories could not be loaded. Please refresh the page.";
+        categoryBox.textContent = "Categories could not be loaded. Please refresh the page.";
     }
 }
 // Edit mode: put the saved recipe into the form.
 function fillForm(recipe) {
     form.querySelector("#name").value = recipe.name;
-    form.querySelector("#description").value =
-        recipe.description ?? "";
+    form.querySelector("#description").value = recipe.description ?? "";
     form.querySelector("#minutes").value = String(recipe.minutes);
     form.querySelector(`input[name='privacy'][value='${recipe.isPublic ? "public" : "private"}']`).checked = true;
     const cuisine = recipe.categories.find((c) => c.type === "cuisine");
     if (cuisine) {
         form.querySelector("#cuisine").value = String(cuisine.id);
     }
-    const tickedIds = recipe.categories
-        .filter((c) => c.type !== "cuisine")
-        .map((c) => String(c.id));
-    form
-        .querySelectorAll("input[name='category']")
-        .forEach((box) => {
+    const tickedIds = recipe.categories.filter((c) => c.type !== "cuisine").map((c) => String(c.id));
+    form.querySelectorAll("input[name='category']").forEach((box) => {
         box.checked = tickedIds.includes(box.value);
     });
     ingredientRows.replaceChildren();
@@ -185,20 +177,15 @@ async function startEditing(id) {
         fillForm(recipe);
     }
     catch (error) {
-        errorBox.textContent =
-            error instanceof Error ? error.message : "Could not load the recipe.";
+        errorBox.textContent = error instanceof Error ? error.message : "Could not load the recipe.";
         submitButton.disabled = true;
     }
 }
 function collect() {
     const data = new FormData(form);
-    const ingredients = [
-        ...ingredientRows.querySelectorAll(".ingredient-row"),
-    ]
+    const ingredients = [...ingredientRows.querySelectorAll(".ingredient-row")]
         .map((row) => {
-        const quantityText = row
-            .querySelector(".ing-quantity")
-            .value.trim();
+        const quantityText = row.querySelector(".ing-quantity").value.trim();
         const quantity = quantityText === "" ? null : Number(quantityText);
         return {
             name: row.querySelector(".ing-name").value.trim(),
@@ -207,9 +194,7 @@ function collect() {
         };
     })
         .filter((item) => item.name);
-    const steps = [
-        ...stepRows.querySelectorAll(".step-text"),
-    ]
+    const steps = [...stepRows.querySelectorAll(".step-text")]
         .map((text) => text.value.trim())
         .filter(Boolean);
     const categoryIds = [
@@ -228,8 +213,7 @@ function collect() {
 }
 // True when at least one meal type (Breakfast, Lunch...) is ticked.
 function hasMealType() {
-    return (form.querySelector("input[name='category'][data-type='meal']:checked") !==
-        null);
+    return form.querySelector("input[name='category'][data-type='meal']:checked") !== null;
 }
 // Same rules as the server, so people get a clear message before sending.
 function check(recipe) {
@@ -254,12 +238,8 @@ function check(recipe) {
         return "Add at least one step.";
     return null;
 }
-document
-    .querySelector("#add-ingredient")
-    .addEventListener("click", () => addIngredientRow());
-document
-    .querySelector("#add-step")
-    .addEventListener("click", () => addStepRow());
+document.querySelector("#add-ingredient").addEventListener("click", () => addIngredientRow());
+document.querySelector("#add-step").addEventListener("click", () => addStepRow());
 // Start with a few empty rows.
 for (let i = 0; i < 3; i++)
     addIngredientRow();
@@ -291,8 +271,7 @@ photoInput.addEventListener("change", () => {
         return;
     }
     if (file.size > 1024 * 1024) {
-        errorBox.textContent =
-            "That photo is over 1 MB. Please choose a smaller one.";
+        errorBox.textContent = "That photo is over 1 MB. Please choose a smaller one.";
         photoInput.value = "";
         photoPreview.hidden = !hasExistingPhoto;
         return;
@@ -328,8 +307,7 @@ form.addEventListener("submit", async (event) => {
         }
     }
     catch (error) {
-        errorBox.textContent =
-            error instanceof Error ? error.message : "Could not save the recipe";
+        errorBox.textContent = error instanceof Error ? error.message : "Could not save the recipe";
         busy = false;
         submitButton.disabled = false;
         submitButton.textContent = submitLabel;

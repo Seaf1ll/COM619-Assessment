@@ -9,9 +9,7 @@ export interface PreferencesUpdate {
   units?: Units;
 }
 
-export type ParseResult =
-  | { ok: true; value: PreferencesUpdate }
-  | { ok: false; error: string };
+export type ParseResult = { ok: true; value: PreferencesUpdate } | { ok: false; error: string };
 
 // Checks what the browser sent. Only "light"/"dark" and
 // "metric"/"imperial" are allowed, and at least one must be there.

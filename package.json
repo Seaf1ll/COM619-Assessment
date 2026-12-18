@@ -8,7 +8,9 @@
     "test": "vitest run",
     "lint": "eslint .",
     "test:coverage": "vitest run --coverage",
-    "cypress": "cypress run --browser chrome"
+    "cypress": "cypress run --browser chrome",
+    "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" \"server/src/**/*.ts\" \"cypress/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" \"server/src/**/*.ts\" \"cypress/**/*.ts\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

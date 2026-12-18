@@ -74,9 +74,7 @@ function editForm() {
         }
         catch (problem) {
             error.textContent =
-                problem instanceof Error
-                    ? problem.message
-                    : "Could not save your profile";
+                problem instanceof Error ? problem.message : "Could not save your profile";
             save.disabled = false;
         }
     });

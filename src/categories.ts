@@ -11,19 +11,14 @@ const groups: { type: CategoryType; title: string }[] = [
 ];
 
 // A round arrow button that slides the row of cards left or right.
-function arrowButton(
-  direction: "previous" | "next",
-  grid: HTMLElement,
-): HTMLButtonElement {
+function arrowButton(direction: "previous" | "next", grid: HTMLElement): HTMLButtonElement {
   const button = document.createElement("button");
   button.type = "button";
   button.className = `scroll-button scroll-${direction}`;
   button.textContent = direction === "previous" ? "‹" : "›";
   button.setAttribute(
     "aria-label",
-    direction === "previous"
-      ? "Show earlier categories"
-      : "Show more categories",
+    direction === "previous" ? "Show earlier categories" : "Show more categories",
   );
   button.addEventListener("click", () => {
     // Move by most of the visible width, so a few cards slide in at a time.

@@ -20,9 +20,7 @@ export async function getRecipes(
     params.set("name", filter.name);
   }
   const query = params.toString();
-  const response = await fetch(
-    `${API_BASE_URL}/recipes${query ? `?${query}` : ""}`,
-  );
+  const response = await fetch(`${API_BASE_URL}/recipes${query ? `?${query}` : ""}`);
   if (!response.ok) throw new Error("Could not load the Recipes");
   return response.json();
 }

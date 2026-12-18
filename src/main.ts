@@ -1,8 +1,7 @@
 import { getRecipes, type Recipe } from "./recipes.js";
 import { getPopularRecipes, photoSrc } from "./api.js";
 
-const categoryLink = (name: string): string =>
-  "recipes.html?category=" + encodeURIComponent(name);
+const categoryLink = (name: string): string => "recipes.html?category=" + encodeURIComponent(name);
 
 function categoryCard(name: string, image: string): HTMLAnchorElement {
   const link = document.createElement("a");
@@ -20,23 +19,19 @@ function categoryCard(name: string, image: string): HTMLAnchorElement {
 
 const currentPage = location.pathname.split("/").pop() || "index.html";
 document.querySelectorAll<HTMLAnchorElement>("header nav a").forEach((link) => {
-  if (link.getAttribute("href") === currentPage)
-    link.setAttribute("aria-current", "page");
+  if (link.getAttribute("href") === currentPage) link.setAttribute("aria-current", "page");
 });
 
 // The type of cuisine is a property of the recipe, not a seperate entity. Important for implementing database
 function renderCuisines(recipes: Recipe[]): void {
   const cuisines = new Map<string, string>();
   for (const recipe of recipes) {
-    if (!cuisines.has(recipe.cuisine))
-      cuisines.set(recipe.cuisine, recipe.photo);
+    if (!cuisines.has(recipe.cuisine)) cuisines.set(recipe.cuisine, recipe.photo);
   }
   for (const selector of ["#popular", "#categories"]) {
     const container = document.querySelector(selector);
     if (!container) continue;
-    const cards = [...cuisines].map(([name, photo]) =>
-      categoryCard(name, photo),
-    );
+    const cards = [...cuisines].map(([name, photo]) => categoryCard(name, photo));
     container.replaceChildren(...cards);
   }
 }

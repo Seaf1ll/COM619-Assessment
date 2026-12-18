@@ -51,13 +51,10 @@ describe("initSession (the account part of the header)", () => {
 
     expect(document.querySelector("#signin-link")).toBeNull();
     expect(document.querySelector("#join-link")).toBeNull();
-    expect(
-      document.querySelector<HTMLAnchorElement>("a[href='addRecipe.html']")
-        ?.textContent,
-    ).toBe("+ Add Recipe");
-    expect(document.querySelector(".profile-pill")?.textContent).toContain(
-      "Ada Lovelace",
+    expect(document.querySelector<HTMLAnchorElement>("a[href='addRecipe.html']")?.textContent).toBe(
+      "+ Add Recipe",
     );
+    expect(document.querySelector(".profile-pill")?.textContent).toContain("Ada Lovelace");
     expect(document.body.textContent).toContain("Sign Out");
   });
 
@@ -114,9 +111,7 @@ describe("layout (the shared header and footer)", () => {
 
     await import("../../src/layout");
 
-    expect(document.querySelector("#site-header .brand")?.textContent).toBe(
-      "Global Cuisine",
-    );
+    expect(document.querySelector("#site-header .brand")?.textContent).toBe("Global Cuisine");
     expect(document.querySelector("#site-footer")?.textContent).toContain(
       "bring the world to your kitchen",
     );
@@ -143,9 +138,7 @@ describe("layout (the shared header and footer)", () => {
 
     await import("../../src/layout");
 
-    expect(
-      document.querySelector("#site-header [aria-current]")?.textContent,
-    ).toBe("Home");
+    expect(document.querySelector("#site-header [aria-current]")?.textContent).toBe("Home");
   });
 
   it("shows the signed in header when a user is saved", async () => {
@@ -156,9 +149,7 @@ describe("layout (the shared header and footer)", () => {
 
     await import("../../src/layout");
 
-    expect(document.querySelector("#site-header")?.textContent).toContain(
-      "Sign Out",
-    );
+    expect(document.querySelector("#site-header")?.textContent).toContain("Sign Out");
     expect(document.querySelector("#join-link")).toBeNull();
   });
 

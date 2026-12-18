@@ -2,9 +2,7 @@
 const LIVE_API_URL = "https://global-cuisine-api-production.up.railway.app/api";
 const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
 
-export const API_BASE_URL = isLocal
-  ? "http://localhost:3000/api"
-  : LIVE_API_URL;
+export const API_BASE_URL = isLocal ? "http://localhost:3000/api" : LIVE_API_URL;
 
 export interface AuthUser {
   id: number;
@@ -99,17 +97,12 @@ export async function getRecipe(id: number): Promise<RecipeDetail> {
   const response = await fetch(`${API_BASE_URL}/recipes/${id}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (response.status === 404)
-    throw new Error("This recipe could not be found.");
+  if (response.status === 404) throw new Error("This recipe could not be found.");
   if (!response.ok) throw new Error("Could not load the recipe.");
   return response.json();
 }
 
-async function send(
-  method: string,
-  path: string,
-  body?: object,
-): Promise<Response> {
+async function send(method: string, path: string, body?: object): Promise<Response> {
   const token = localStorage.getItem("token");
   const headers: Record<string, string> = {};
   if (body) headers["Content-Type"] = "application/json";
@@ -129,18 +122,12 @@ async function send(
 }
 
 export async function setLike(recipeId: number, liked: boolean) {
-  const response = await send(
-    liked ? "POST" : "DELETE",
-    `/recipes/${recipeId}/like`,
-  );
+  const response = await send(liked ? "POST" : "DELETE", `/recipes/${recipeId}/like`);
   return (await response.json()) as { liked: boolean; likes: number };
 }
 
 export async function setFavourite(recipeId: number, favourited: boolean) {
-  const response = await send(
-    favourited ? "POST" : "DELETE",
-    `/recipes/${recipeId}/favourite`,
-  );
+  const response = await send(favourited ? "POST" : "DELETE", `/recipes/${recipeId}/favourite`);
   return (await response.json()) as { favourited: boolean };
 }
 
@@ -172,10 +159,7 @@ export async function createRecipe(recipe: NewRecipe): Promise<{ id: number }> {
   return (await response.json()) as { id: number };
 }
 
-export async function updateRecipe(
-  id: number,
-  recipe: NewRecipe,
-): Promise<{ id: number }> {
+export async function updateRecipe(id: number, recipe: NewRecipe): Promise<{ id: number }> {
   const response = await send("PUT", `/recipes/${id}`, recipe);
   return (await response.json()) as { id: number };
 }
@@ -242,11 +226,7 @@ export async function getPopularRecipes(): Promise<RecipeSummary[]> {
   return (await send("GET", "/recipes/popular")).json();
 }
 
-export async function updateProfile(
-  displayName: string,
-  bio: string,
-  avatarUrl?: string,
-) {
+export async function updateProfile(displayName: string, bio: string, avatarUrl?: string) {
   const response = await send("PUT", "/users/me", {
     displayName,
     bio,
@@ -265,8 +245,7 @@ export async function deleteRecipe(id: number): Promise<void> {
 
 export function updateStoredUser(changes: Partial<AuthUser>): void {
   const user = getUser();
-  if (user)
-    localStorage.setItem("user", JSON.stringify({ ...user, ...changes }));
+  if (user) localStorage.setItem("user", JSON.stringify({ ...user, ...changes }));
 }
 
 // ----- Categories -----
@@ -297,4 +276,8 @@ export async function getCategoryOptions(): Promise<CategoryOptions> {
   const response = await fetch(`${API_BASE_URL}/categories/options`);
   if (!response.ok) throw new Error("Could not load the category options");
   return (await response.json()) as CategoryOptions;
+}
+
+export function googleLogin(credential: string) {
+  return postAuth("/auth/google", { credential });
 }

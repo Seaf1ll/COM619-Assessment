@@ -35,9 +35,7 @@ export async function fetchPreferences(): Promise<Preferences | null> {
 }
 
 // Always saves on this device; also saves to the account when logged in.
-export async function savePreferences(
-  update: Partial<Preferences>,
-): Promise<"account" | "device"> {
+export async function savePreferences(update: Partial<Preferences>): Promise<"account" | "device"> {
   rememberLocally(update);
 
   const auth = authHeader();
@@ -50,9 +48,7 @@ export async function savePreferences(
   });
 
   if (response.status === 401) {
-    throw new Error(
-      "Saved on this device only. Please sign in again to save to your account.",
-    );
+    throw new Error("Saved on this device only. Please sign in again to save to your account.");
   }
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));

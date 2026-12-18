@@ -42,9 +42,7 @@ const mine = [
     isPublic: false,
   },
 ];
-const saved = [
-  { id: 20, cuisine: "Indian", name: "Dal", photo: "", minutes: 40, likes: 7 },
-];
+const saved = [{ id: 20, cuisine: "Indian", name: "Dal", photo: "", minutes: 40, likes: 7 }];
 
 const cards = () => document.querySelectorAll(".recipe-card");
 const tabs = () => document.querySelectorAll<HTMLButtonElement>(".profile-tab");
@@ -54,9 +52,7 @@ async function openPage() {
   document.body.innerHTML = '<div id="profile-root"></div>';
   vi.resetModules();
   await import("../../src/profile");
-  await vi.waitFor(() =>
-    expect(document.querySelector(".profile-banner")).not.toBeNull(),
-  );
+  await vi.waitFor(() => expect(document.querySelector(".profile-banner")).not.toBeNull());
 }
 
 beforeEach(() => {
@@ -143,9 +139,7 @@ describe("profile page", () => {
 
     document.querySelector<HTMLButtonElement>(".card-action")!.click();
 
-    await vi.waitFor(() =>
-      expect(pageText()).toContain("You have not saved any recipes yet."),
-    );
+    await vi.waitFor(() => expect(pageText()).toContain("You have not saved any recipes yet."));
     expect(api.setFavourite).toHaveBeenCalledWith(20, false);
   });
 
@@ -156,44 +150,30 @@ describe("profile page", () => {
     });
     await openPage();
 
-    document
-      .querySelector<HTMLButtonElement>(".profile-banner button")!
-      .click();
-    (document.querySelector("#edit-name") as HTMLInputElement).value =
-      "Zed Baker";
-    (document.querySelector("#edit-bio") as HTMLTextAreaElement).value =
-      "New bio";
+    document.querySelector<HTMLButtonElement>(".profile-banner button")!.click();
+    (document.querySelector("#edit-name") as HTMLInputElement).value = "Zed Baker";
+    (document.querySelector("#edit-bio") as HTMLTextAreaElement).value = "New bio";
     document
       .querySelector(".profile-edit")!
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
     await vi.waitFor(() => expect(pageText()).toContain("Zed Baker"));
-    expect(api.updateProfile).toHaveBeenCalledWith(
-      "Zed Baker",
-      "New bio",
-      undefined,
-    );
+    expect(api.updateProfile).toHaveBeenCalledWith("Zed Baker", "New bio", undefined);
     expect(api.updateStoredUser).toHaveBeenCalledWith({
       displayName: "Zed Baker",
     });
   });
 
   it("shows the error and keeps the form when saving fails", async () => {
-    api.updateProfile.mockRejectedValue(
-      new Error("Your name must be 1 to 50 characters"),
-    );
+    api.updateProfile.mockRejectedValue(new Error("Your name must be 1 to 50 characters"));
     await openPage();
 
-    document
-      .querySelector<HTMLButtonElement>(".profile-banner button")!
-      .click();
+    document.querySelector<HTMLButtonElement>(".profile-banner button")!.click();
     document
       .querySelector(".profile-edit")!
       .dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
 
-    await vi.waitFor(() =>
-      expect(pageText()).toContain("Your name must be 1 to 50 characters"),
-    );
+    await vi.waitFor(() => expect(pageText()).toContain("Your name must be 1 to 50 characters"));
     expect(document.querySelector(".profile-edit")).not.toBeNull();
   });
 });

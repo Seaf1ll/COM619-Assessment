@@ -13,9 +13,7 @@ function arrowButton(direction, grid) {
     button.type = "button";
     button.className = `scroll-button scroll-${direction}`;
     button.textContent = direction === "previous" ? "‹" : "›";
-    button.setAttribute("aria-label", direction === "previous"
-        ? "Show earlier categories"
-        : "Show more categories");
+    button.setAttribute("aria-label", direction === "previous" ? "Show earlier categories" : "Show more categories");
     button.addEventListener("click", () => {
         // Move by most of the visible width, so a few cards slide in at a time.
         const step = grid.clientWidth * 0.8;

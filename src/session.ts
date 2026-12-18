@@ -39,6 +39,8 @@ export function initSession(): void {
   avatar.className = "avatar";
 
   const name = document.createElement("span");
+  name.className = "profile-name";
+  name.title = user.displayName;
   name.textContent = user.displayName;
   profile.append(avatar, name);
 
