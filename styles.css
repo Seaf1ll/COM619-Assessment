@@ -1003,3 +1003,14 @@ button.icon {
   min-height: 44px;
   margin-bottom: 8px;
 }
+
+.profile-name {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar {
+  flex-shrink: 0;
+}
