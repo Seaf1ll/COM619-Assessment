@@ -18,7 +18,7 @@ The frontend is hosted on Netlify, the API on Railway and the database on Neon, 
 | Name               | Main responsibility                                                                                                                                                  |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Kenny Bello        | Figma design, login and profile, Google sign in, categories, photo uploads, recipe editing, popular recipes, card design, tests, pipeline, deployment and monitoring |
-| Badreddine Elfakir | Backend and database design, Neon and Prisma setup, register, login and logout with JWT, recipes API, connecting the backend to the frontend, backend tests, CI pipeline, code reviews, security fixes, README docs|
+| Badreddine Elfakir | Backend and database design, Neon and Prisma setup, register, login and logout with JWT, recipes API, connecting the backend to the frontend, backend tests, CI pipeline, code reviews, security fixes, README docs, Backend deployment|
 | Jake Navarro       | Repository owner and early frontend                                                                                                                                  |
 | Michael Osaze      | Asked to supply recipe content and photos                                                                                                                            |
 
